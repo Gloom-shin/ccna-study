@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCNA 200-301 학습 사이트</title>
+<style>
+:root{--navy:#1f4e79;--blue:#2e75b6;--bg:#fafbfc;--txt:#24292f;--line:#d8dee4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;line-height:1.7}
+header{background:var(--navy);color:#fff;padding:36px 20px;text-align:center}
+header h1{margin:0 0 8px;font-size:1.7em}
+header p{margin:0;opacity:.85;font-size:.95em}
+main{max-width:780px;margin:0 auto;padding:24px 16px 60px}
+h2{color:var(--blue);border-bottom:2px solid var(--blue);padding-bottom:6px;margin-top:40px}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:.93em}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left}
+th{background:#d5e8f0}
+tr:nth-child(even) td{background:#f3f7fa}
+a{color:var(--blue)}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.8em;font-weight:bold}
+.done{background:#d3f2d9;color:#1a7f37}
+.todo{background:#eee;color:#888}
+.tip{background:#fff2cc;border-left:4px solid #e6b800;padding:12px 14px;margin:16px 0;border-radius:0 6px 6px 0}
+footer{text-align:center;color:#999;font-size:.85em;padding:24px}
+@media(max-width:600px){table{font-size:.85em}th,td{padding:7px 8px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>CCNA 200-301 학습 사이트</h1>
+  <p>완전 초보 · 하루 1~2시간 · 12주 완성 · Packet Tracer 실습 중심</p>
+</header>
+<main>
+  <h2>학습 자료</h2>
+  <table>
+    <tr><th>주차</th><th>주제</th><th>상태</th></tr>
+    <tr><td>1주차</td><td><a href="week1.html">네트워크 기초 — 만들면서 이해하기</a><br><small>OSI 모델 · 캡슐화 · 스위치 · ARP · TCP/UDP · 웹서버 실습</small></td><td><span class="badge done">공개</span></td></tr>
+    <tr><td>2주차</td><td>IPv4 주소 체계와 2진수</td><td><span class="badge todo">준비 중</span></td></tr>
+    <tr><td>3주차</td><td>서브네팅 완전 정복 + CLI 입문</td><td><span class="badge todo">준비 중</span></td></tr>
+    <tr><td>4~6주차</td><td>스위칭 (VLAN · 트렁킹 · STP · EtherChannel)</td><td><span class="badge todo">준비 중</span></td></tr>
+    <tr><td>7~9주차</td><td>라우팅 (정적 · OSPF) + IP 서비스 (DHCP · NAT · NTP) + IPv6</td><td><span class="badge todo">준비 중</span></td></tr>
+    <tr><td>10~11주차</td><td>보안 (ACL · 포트 보안 · 무선) + 자동화 · SDN · AI</td><td><span class="badge todo">준비 중</span></td></tr>
+    <tr><td>12주차</td><td>총정리 · 모의고사 · 시험 접수</td><td><span class="badge todo">준비 중</span></td></tr>
+  </table>
+
+  <h2>학습 방법</h2>
+  <p>매일 = <b>개념 읽기(30~40분) → Packet Tracer 실습(30~40분) → 확인 문제(10분)</b>. 실습은 반드시 직접 클릭하고 직접 입력하세요. 주말에는 그 주의 종합 미션을 교재 없이 혼자 수행합니다.</p>
+  <div class="tip"><b>★ 시험 정보</b> — CCNA 200-301 (2026년 2월 개정판 기준): 120분, 약 100문항, 합격선 약 800~850/1000. AI·자동화 토픽이 추가되었으므로 최신 개정판 기준 자료로 공부하세요. 시험 접수: <a href="https://www.cisco.com/site/us/en/learn/training-certifications/exams/ccna.html" target="_blank">Cisco 공식 페이지</a></div>
+
+  <h2>준비물</h2>
+  <table>
+    <tr><th>항목</th><th>내용</th></tr>
+    <tr><td>시뮬레이터</td><td>Cisco Packet Tracer (<a href="https://www.netacad.com" target="_blank">netacad.com</a> 무료)</td></tr>
+    <tr><td>보조 강의</td><td>Jeremy's IT Lab (유튜브 무료, 영어) 또는 인프런/유데미 한글 강의</td></tr>
+    <tr><td>모의고사</td><td>Boson ExSim (유료, 시험 직전) / Jeremy's IT Lab 연습문제 (무료)</td></tr>
+  </table>
+</main>
+<footer>CCNA 학습 사이트 · 개인 학습용</footer>
+</body>
+</html>
