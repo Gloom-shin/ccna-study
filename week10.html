@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10주차 — 네트워크 보안 | CCNA 학습</title>
+<style>
+:root{--navy:#1f4e79;--blue:#2e75b6;--bg:#fafbfc;--txt:#24292f;--line:#d8dee4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;line-height:1.75}
+nav{position:sticky;top:0;background:var(--navy);z-index:10;padding:0 8px;overflow-x:auto;white-space:nowrap}
+nav a{display:inline-block;color:#cfe2f3;text-decoration:none;padding:10px 12px;font-size:.88em}
+nav a:hover{color:#fff;background:rgba(255,255,255,.1)}
+header{background:var(--navy);color:#fff;padding:30px 20px;text-align:center}
+header h1{margin:0 0 6px;font-size:1.5em}
+header p{margin:0;opacity:.85;font-size:.92em}
+main{max-width:780px;margin:0 auto;padding:20px 16px 60px}
+h2{color:var(--navy);font-size:1.4em;margin-top:52px;padding-top:14px;border-top:3px solid var(--navy)}
+h3{color:var(--blue);border-bottom:2px solid var(--blue);padding-bottom:5px;margin-top:34px}
+h4{margin-top:26px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}
+th{background:#d5e8f0}
+tr:nth-child(even) td{background:#f3f7fa}
+pre{background:#f2f2f2;border:1px solid #e1e4e8;border-radius:6px;padding:12px 14px;overflow-x:auto;font-size:.86em;line-height:1.5}
+code{font-family:Consolas,'D2Coding',monospace}
+.tip,.note,.warn,.lab-goal{padding:12px 14px;margin:16px 0;border-radius:0 6px 6px 0}
+.tip{background:#fff2cc;border-left:4px solid #e6b800}
+.note{background:#e2efda;border-left:4px solid #6aa84f}
+.warn{background:#fce4ec;border-left:4px solid #e06666}
+.labtitle{background:var(--navy);color:#fff;padding:10px 16px;border-radius:6px;font-weight:bold;font-size:1.08em;margin-top:36px}
+.lab-goal{background:#e8f0f8;border-left:4px solid var(--blue)}
+ol.steps>li{margin-bottom:12px}
+ul li{margin-bottom:6px}
+details{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:bold;color:var(--blue)}
+details[open]{border-color:var(--blue)}
+a{color:var(--blue)}
+footer{text-align:center;color:#999;font-size:.85em;padding:24px}
+.top{position:fixed;right:14px;bottom:14px;background:var(--blue);color:#fff;text-decoration:none;padding:9px 13px;border-radius:50%;font-size:1em;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+@media(max-width:600px){table{font-size:.83em}th,td{padding:6px 7px}}
+</style>
+</head>
+<body id="top0">
+<nav>
+  <a href="index.html">🏠 홈</a><a href="week9.html">◀ 9주차</a><a href="#day1">Day 1</a><a href="#day2">Day 2</a><a href="#day3">Day 3</a><a href="#day4">Day 4</a><a href="#day5">Day 5</a><a href="#weekend">주말 미션</a><a href="week11.html">11주차 ▶</a>
+</nav>
+<header>
+  <h1>10주차 — 네트워크 보안: 잠글 곳을 알고 잠그기</h1>
+  <p>목표: 장비 접근 보안(SSH), 포트 보안, ACL, 무선 보안을 설정하고 검증한다.</p>
+</header>
+<main>
+
+<h2 id="day1">Day 1 — 보안 기초 개념: 시험에 나오는 용어들</h2>
+<h3>개념 1. 보안 3요소(CIA)와 AAA</h3>
+<ul>
+<li><b>CIA:</b> 기밀성(Confidentiality)·무결성(Integrity)·가용성(Availability) — 모든 보안의 목표</li>
+<li><b>AAA:</b> 인증(Authentication, 너 누구야)·인가(Authorization, 뭘 할 수 있어)·과금/기록(Accounting, 뭘 했어). 중앙 서버 프로토콜: RADIUS(표준, UDP), TACACS+(Cisco, TCP, 명령 단위 인가)</li>
+</ul>
+<h3>개념 2. 대표 공격 유형 (이름과 한 줄 정의)</h3>
+<table>
+<tr><th>공격</th><th>설명</th><th>주 방어</th></tr>
+<tr><td>DoS/DDoS</td><td>트래픽 폭주로 서비스 마비</td><td>필터링, 분산 처리</td></tr>
+<tr><td>스푸핑</td><td>주소(IP/MAC/ARP) 위조</td><td>DAI, IP Source Guard</td></tr>
+<tr><td>중간자(MITM)</td><td>통신 사이에 끼어 도청·변조 (ARP 스푸핑 등)</td><td>동적 ARP 검사, 암호화</td></tr>
+<tr><td>DHCP 스푸핑</td><td>가짜 DHCP 서버로 GW/DNS 조작</td><td>DHCP Snooping</td></tr>
+<tr><td>MAC 플러딩</td><td>가짜 MAC 폭주로 스위치 테이블 포화 → 허브화</td><td>포트 보안 (Day 3)</td></tr>
+<tr><td>피싱/사회공학</td><td>사람을 속이는 공격</td><td>교육, 다중 인증(MFA)</td></tr>
+</table>
+<div class="tip"><b>★ 시험 포인트</b> — DHCP Snooping은 신뢰(trust) 포트(진짜 서버 방향)만 서버 응답을 허용. 비밀번호는 평문 대신 해시 저장: enable secret (enable password는 금지 관행).</div>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>AAA의 세 요소와 각각의 질문형 정의는?
+<details><summary>정답 보기</summary>인증="너 누구야?"(신원 확인), 인가="뭘 해도 돼?"(권한), 어카운팅="뭘 했어?"(기록).</details></li>
+<li>RADIUS와 TACACS+의 차이 한 가지는?
+<details><summary>정답 보기</summary>RADIUS=표준/UDP/암호화는 비밀번호만, TACACS+=Cisco/TCP/전체 암호화·명령 단위 인가. (장비 관리는 TACACS+, 사용자 네트워크 접속은 RADIUS가 관례)</details></li>
+</ol>
+
+<h2 id="day2">Day 2 — 장비 접근 보안: SSH로 잠그기</h2>
+<h3>개념. 관리 접근의 3관문</h3>
+<p>콘솔(직접 연결), VTY(원격 접속), 특권 모드 — 세 곳 모두 잠가야 합니다. 원격은 반드시 Telnet(평문) 대신 SSH(암호화).</p>
+<div class="labtitle">LAB 32 — 라우터 풀 잠금 + SSH (50분)</div>
+<ol class="steps">
+<li>아무 기존 파일에서 라우터 하나를 선택 (PC와 통신 가능한 상태)</li>
+<li>기본 잠금 세트:
+<pre>R1(config)# hostname R1
+R1(config)# ip domain-name mylab.com        ← SSH 키 생성에 필요
+R1(config)# enable secret Class123!          ← 특권 모드 암호(해시 저장)
+R1(config)# service password-encryption      ← 평문 암호 최소한의 위장
+R1(config)# banner motd #Authorized Access Only!#
+R1(config)# line console 0
+R1(config-line)# password Cisco123!
+R1(config-line)# login</pre></li>
+<li>SSH 활성화:
+<pre>R1(config)# username admin secret Admin123!
+R1(config)# crypto key generate rsa          ← 1024 이상 입력
+R1(config)# ip ssh version 2
+R1(config)# line vty 0 4
+R1(config-line)# transport input ssh         ← Telnet 차단, SSH만
+R1(config-line)# login local                 ← username/secret으로 인증</pre></li>
+<li>PC Command Prompt에서 <b>ssh -l admin 192.168.1.1</b> → 로그인 성공 확인. telnet 시도 → 거부 확인</li>
+<li>show ip ssh, show run | section vty 로 최종 확인 후 저장</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>SSH 키 생성 전에 반드시 설정해야 하는 두 가지는?
+<details><summary>정답 보기</summary>hostname(기본값 Router가 아니게)과 ip domain-name. RSA 키 이름이 host+domain으로 만들어지기 때문입니다.</details></li>
+<li>transport input ssh의 효과는?
+<details><summary>정답 보기</summary>VTY 라인으로 SSH만 허용하고 Telnet 등 다른 프로토콜 접속을 차단합니다.</details></li>
+</ol>
+
+<h2 id="day3">Day 3 — 포트 보안: 아무나 꽂지 못하게</h2>
+<h3>개념. Port Security</h3>
+<p>스위치 포트에 학습될 수 있는 MAC 수를 제한하고, 위반 시 조치합니다. MAC 플러딩과 무단 장비 연결 방어.</p>
+<pre>Switch(config)# interface fa0/1
+Switch(config-if)# switchport mode access          ← 포트 보안은 액세스 포트에서만!
+Switch(config-if)# switchport port-security
+Switch(config-if)# switchport port-security maximum 2
+Switch(config-if)# switchport port-security mac-address sticky   ← 첫 학습 MAC을 저장
+Switch(config-if)# switchport port-security violation shutdown</pre>
+<table>
+<tr><th>위반 모드</th><th>동작</th></tr>
+<tr><td>shutdown (기본)</td><td>포트를 err-disabled로 차단 + 로그</td></tr>
+<tr><td>restrict</td><td>위반 프레임 폐기 + 로그·카운트</td></tr>
+<tr><td>protect</td><td>위반 프레임 조용히 폐기 (로그 없음)</td></tr>
+</table>
+<p>err-disabled 복구: 해당 인터페이스에서 shutdown → no shutdown.</p>
+<div class="labtitle">LAB 33 — 침입자 차단 실험 (40분)</div>
+<ol class="steps">
+<li>스위치+PC 2대 구성. fa0/1에 위 설정(maximum 1, sticky, shutdown 모드)</li>
+<li>PC0으로 통신 발생 → show port-security interface fa0/1 로 sticky MAC 등록 확인</li>
+<li><b>침입 시뮬레이션:</b> fa0/1의 케이블을 뽑아 다른 PC(침입자)에 연결 → 통신 시도 → 포트가 err-disabled로 죽는 것 확인 (show interfaces status, 링크 불 빨강)</li>
+<li>원래 PC로 되돌리고 shutdown → no shutdown으로 복구</li>
+<li>show port-security 로 위반 카운트 확인</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>sticky 옵션의 의미는?
+<details><summary>정답 보기</summary>처음 학습된 MAC을 자동으로 running-config에 고정 등록합니다. 수동 입력 없이 '지금 꽂힌 장비만 허용'을 구현. (copy run start 해야 재부팅 후 유지)</details></li>
+<li>restrict와 protect의 차이는?
+<details><summary>정답 보기</summary>둘 다 포트는 살려두고 위반 프레임만 버리지만, restrict는 로그와 위반 카운트를 남기고 protect는 아무 기록도 없습니다.</details></li>
+</ol>
+
+<h2 id="day4">Day 4 — ACL: 트래픽 골라 막기</h2>
+<h3>개념 1. ACL 동작 원리</h3>
+<p>ACL은 위에서 아래로 순서대로 검사해 <b>첫 일치 규칙</b>을 적용하고, 끝까지 일치가 없으면 <b>암묵적 전부 거부(implicit deny)</b>. 인터페이스에 in/out 방향으로 적용해야 동작합니다.</p>
+<table>
+<tr><th>종류</th><th>번호</th><th>기준</th><th>배치 원칙</th></tr>
+<tr><td>표준 (Standard)</td><td>1~99</td><td>출발지 IP만</td><td>목적지 가까이</td></tr>
+<tr><td>확장 (Extended)</td><td>100~199</td><td>출발/목적 IP + 프로토콜 + 포트</td><td>출발지 가까이</td></tr>
+</table>
+<pre>! 표준: 192.168.2.0/24의 접근 차단
+R1(config)# access-list 10 deny 192.168.2.0 0.0.0.255
+R1(config)# access-list 10 permit any            ← 이 줄이 없으면 전부 차단!
+R1(config)# interface g0/0
+R1(config-if)# ip access-group 10 out
+
+! 확장(이름형): 웹만 허용, 나머지 거부
+R1(config)# ip access-list extended WEB-ONLY
+R1(config-ext-nacl)# permit tcp 192.168.1.0 0.0.0.255 host 192.168.2.100 eq 80
+R1(config-ext-nacl)# permit tcp 192.168.1.0 0.0.0.255 host 192.168.2.100 eq 443
+R1(config-ext-nacl)# deny ip any any            ← 명시적으로 쓰면 카운트 확인 가능</pre>
+<div class="tip"><b>★ 시험 포인트</b> — ① 마지막 implicit deny 때문에 permit any를 잊으면 대참사 ② 순서 중요: 구체적 규칙을 위에 ③ 적용 없이 정의만 하면 무의미 ④ VTY 잠금에도 사용: line vty에서 access-class 10 in.</div>
+<div class="labtitle">LAB 34 — 부서 간 접근 제어 (60분)</div>
+<ol class="steps">
+<li>라우터 1대 + LAN 2개(192.168.1.0/24 영업, 192.168.2.0/24 서버망: 서버 192.168.2.100에 HTTP On) 구성, 전 구간 통신 확인</li>
+<li>정책: "영업부는 서버에 <b>웹(80)만</b> 가능, 그 외 서버망 접근 금지. 단 나머지 인터넷은 허용"</li>
+<li>위 확장 ACL(WEB-ONLY)에 마지막 <code>permit ip any any</code>를 추가한 버전을 만들어 R1의 영업부 인터페이스에 <b>in</b>으로 적용:
+<pre>R1(config-if)# ip access-group WEB-ONLY in</pre></li>
+<li>검증: PC 웹브라우저로 http://192.168.2.100 성공 / 같은 서버로 ping 실패 — "웹은 되는데 ping은 안 되는" 상태가 목표!</li>
+<li>show access-lists 로 각 줄의 매치 카운트 증가 확인</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>ACL에 deny 규칙 하나만 넣고 적용하면 어떻게 되나요?
+<details><summary>정답 보기</summary>마지막 implicit deny 때문에 모든 트래픽이 차단됩니다. 의도한 것만 막으려면 반드시 permit 규칙(보통 permit any)을 추가해야 합니다.</details></li>
+<li>표준 ACL을 목적지 가까이 두는 이유는?
+<details><summary>정답 보기</summary>출발지만 보므로 출발지 근처에 두면 그 출발지의 '모든' 트래픽이 광범위하게 차단됩니다. 목적지 근처에서 최소 범위로 적용하는 것이 안전.</details></li>
+<li>host 192.168.2.100 과 192.168.2.100 0.0.0.0 의 관계는?
+<details><summary>정답 보기</summary>동일한 표현입니다. host 키워드 = 와일드카드 0.0.0.0 (정확히 그 주소 하나).</details></li>
+</ol>
+
+<h2 id="day5">Day 5 — 무선 보안 + VPN 개념</h2>
+<h3>개념 1. 무선 LAN 구성 요소</h3>
+<p>AP(전파↔유선 변환), WLC(무선 컨트롤러: AP들을 중앙 관리, CAPWAP 터널), SSID(무선망 이름). 2.4GHz(멀리, 혼잡)/5GHz(빠름, 짧음) 대역. 2.4GHz 비중첩 채널은 <b>1, 6, 11</b>.</p>
+<h3>개념 2. 무선 보안 표준 (진화 순서)</h3>
+<table>
+<tr><th>표준</th><th>암호화</th><th>평가</th></tr>
+<tr><td>WEP</td><td>RC4(결함)</td><td>절대 금지 — 몇 분이면 뚫림</td></tr>
+<tr><td>WPA</td><td>TKIP</td><td>과도기, 금지</td></tr>
+<tr><td>WPA2</td><td>AES-CCMP</td><td>현재 최소선</td></tr>
+<tr><td>WPA3</td><td>AES-GCMP, SAE</td><td>권장 (오프라인 사전 공격 방어)</td></tr>
+</table>
+<p>인증 방식: Personal(PSK, 공유 암호) vs Enterprise(802.1X + RADIUS, 개인별 계정).</p>
+<h3>개념 3. VPN 개념 (설정은 CCNA 범위 밖)</h3>
+<ul>
+<li><b>Site-to-Site:</b> 본사↔지사 라우터 간 IPsec 터널 — 사용자는 존재를 모름</li>
+<li><b>Remote Access:</b> 개인 PC에서 회사로 (SSL/TLS 또는 IPsec 클라이언트)</li>
+<li>IPsec 제공 기능: 기밀성(암호화)·무결성(해시)·인증·재전송 방지</li>
+</ul>
+<div class="labtitle">LAB 35 — 가정용 무선 공유기 보안 설정 (30분)</div>
+<ol class="steps">
+<li>PT에서 [Network Devices]→[Wireless Devices]→<b>WRT300N</b>(가정용 공유기) 배치 + 노트북(Laptop) 1대</li>
+<li>노트북의 유선 모듈을 무선 모듈(WPC300N)로 교체: 전원 끄고(모듈 좌측 하단) 모듈 드래그 교체 후 전원 온</li>
+<li>공유기 GUI(Config/브라우저 192.168.0.1) → Wireless: SSID를 MyOffice로, 보안을 <b>WPA2-PSK(AES)</b> + 강한 암호로</li>
+<li>노트북 PC Wireless에서 MyOffice에 암호 입력으로 접속 → DHCP로 IP 수령 → 공유기 ping</li>
+<li>보안 없는 Open 상태와 비교: 아무나 연결되는 것 확인 후 다시 WPA2로</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>2.4GHz에서 서로 간섭 없는 채널 조합은?
+<details><summary>정답 보기</summary>1, 6, 11.</details></li>
+<li>WPA2-Personal과 WPA2-Enterprise의 차이는?
+<details><summary>정답 보기</summary>Personal은 공유 암호(PSK) 하나로 모두 접속, Enterprise는 802.1X+RADIUS로 사용자별 계정 인증(퇴사자 개별 차단 가능).</details></li>
+<li>Site-to-Site VPN과 Remote Access VPN의 용도 차이는?
+<details><summary>정답 보기</summary>Site-to-Site는 지점 네트워크 전체를 상시 연결(장비 간 터널), Remote Access는 개인 사용자가 필요할 때 회사망에 접속.</details></li>
+</ol>
+
+<h2 id="weekend">주말 — 종합 미션</h2>
+<h3>미션: 보안 강화 통합 (2~3시간)</h3>
+<p>9주차 주말 미션 네트워크(NAT+DHCP 사무실)에 보안을 입히세요.</p>
+<ul>
+<li>모든 라우터·스위치: enable secret, 콘솔 암호, SSH(VTY는 ssh만), 배너</li>
+<li>모든 PC 액세스 포트: 포트 보안(maximum 1, sticky, shutdown) + portfast + bpduguard</li>
+<li>ACL: ① 서버망은 웹만 허용 ② VTY에 access-class로 관리자 PC IP만 SSH 허용</li>
+<li>검증: 침입자 PC 실험(포트 차단), 비인가 IP에서 SSH 거부, show access-lists 카운트</li>
+</ul>
+<h3>다음 주 예고 — 11주차</h3>
+<p>자동화·SDN·REST API·AI — 2026 개정판에서 비중이 커진 최신 토픽입니다. 실습보다 개념·용어 정리가 중심이라 머리는 덜 아프지만 암기할 것이 많습니다.</p>
+
+</main>
+<a class="top" href="#top0" title="맨 위로">↑</a>
+<footer>CCNA 실습 통합 교재 · 10주차 · <a href="index.html">홈</a> · <a href="week9.html">◀ 9주차</a> · <a href="week11.html">11주차 ▶</a></footer>
+</body>
+</html>

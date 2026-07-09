@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2주차 — IPv4 주소 체계 | CCNA 학습</title>
+<style>
+:root{--navy:#1f4e79;--blue:#2e75b6;--bg:#fafbfc;--txt:#24292f;--line:#d8dee4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;line-height:1.75}
+nav{position:sticky;top:0;background:var(--navy);z-index:10;padding:0 8px;overflow-x:auto;white-space:nowrap}
+nav a{display:inline-block;color:#cfe2f3;text-decoration:none;padding:10px 12px;font-size:.88em}
+nav a:hover{color:#fff;background:rgba(255,255,255,.1)}
+header{background:var(--navy);color:#fff;padding:30px 20px;text-align:center}
+header h1{margin:0 0 6px;font-size:1.5em}
+header p{margin:0;opacity:.85;font-size:.92em}
+main{max-width:780px;margin:0 auto;padding:20px 16px 60px}
+h2{color:var(--navy);font-size:1.4em;margin-top:52px;padding-top:14px;border-top:3px solid var(--navy)}
+h3{color:var(--blue);border-bottom:2px solid var(--blue);padding-bottom:5px;margin-top:34px}
+h4{margin-top:26px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}
+th{background:#d5e8f0}
+tr:nth-child(even) td{background:#f3f7fa}
+pre{background:#f2f2f2;border:1px solid #e1e4e8;border-radius:6px;padding:12px 14px;overflow-x:auto;font-size:.86em;line-height:1.5}
+code{font-family:Consolas,'D2Coding',monospace}
+.tip,.note,.warn,.lab-goal{padding:12px 14px;margin:16px 0;border-radius:0 6px 6px 0}
+.tip{background:#fff2cc;border-left:4px solid #e6b800}
+.note{background:#e2efda;border-left:4px solid #6aa84f}
+.warn{background:#fce4ec;border-left:4px solid #e06666}
+.labtitle{background:var(--navy);color:#fff;padding:10px 16px;border-radius:6px;font-weight:bold;font-size:1.08em;margin-top:36px}
+.lab-goal{background:#e8f0f8;border-left:4px solid var(--blue)}
+ol.steps>li{margin-bottom:12px}
+ul li{margin-bottom:6px}
+details{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:bold;color:var(--blue)}
+details[open]{border-color:var(--blue)}
+a{color:var(--blue)}
+footer{text-align:center;color:#999;font-size:.85em;padding:24px}
+.top{position:fixed;right:14px;bottom:14px;background:var(--blue);color:#fff;text-decoration:none;padding:9px 13px;border-radius:50%;font-size:1em;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.practice{background:#fff;border:2px solid var(--blue);border-radius:10px;padding:18px;margin:20px 0}
+.practice .q{font-size:1.25em;font-weight:bold;font-family:Consolas,monospace;margin:8px 0}
+.practice input{font-family:Consolas,monospace;font-size:1.05em;padding:8px 10px;border:1px solid var(--line);border-radius:6px;width:200px;max-width:60%}
+.practice button{background:var(--blue);color:#fff;border:none;border-radius:6px;padding:9px 16px;font-size:.95em;cursor:pointer;margin-left:6px;font-family:inherit}
+.practice button.alt{background:#888}
+.practice .fb{margin-top:10px;font-weight:bold;min-height:1.5em}
+.practice .ok{color:#1a7f37}.practice .no{color:#c62828}
+.practice .score{float:right;color:#666;font-size:.9em}
+@media(max-width:600px){table{font-size:.83em}th,td{padding:6px 7px}}
+</style>
+</head>
+<body id="top0">
+<nav>
+  <a href="index.html">🏠 홈</a><a href="week1.html">◀ 1주차</a><a href="#day1">Day 1</a><a href="#day2">Day 2</a><a href="#day3">Day 3</a><a href="#day4">Day 4</a><a href="#day5">Day 5</a><a href="#weekend">주말 미션</a>
+</nav>
+<header>
+  <h1>2주차 — IPv4 주소 체계: 주소를 읽는 눈 만들기</h1>
+  <p>이번 주 목표: 2진수 변환을 자유롭게 하고, IP 주소를 보면 네트워크부/호스트부가 바로 보이게 만든다. 3주차 서브네팅의 기초 체력 주간.</p>
+</header>
+<main>
+
+<h2 id="day1">Day 1 — 2진수: IP 주소의 진짜 모습</h2>
+<h3>개념 1. IP 주소의 본질은 32개의 0과 1</h3>
+<p>우리가 보는 192.168.1.10은 사람이 읽기 편하게 바꾼 표기일 뿐, 컴퓨터에게는 <code>11000000.10101000.00000001.00001010</code> 이라는 32비트입니다. 8비트씩 4덩어리(옥텟)로 끊어서 각각을 10진수로 표현한 것이죠. 서브네팅을 포함한 모든 IP 계산은 결국 2진수 계산이므로, 이번 주 안에 변환을 몸에 붙여야 합니다.</p>
+<h3>개념 2. 마법의 표 — 2의 거듭제곱</h3>
+<p>종이에 아래 표를 쓰고 시작하세요. 시험장에서도 문제지 여백에 이 표부터 씁니다.</p>
+<table>
+<tr><th>자릿값</th><td><b>128</b></td><td><b>64</b></td><td><b>32</b></td><td><b>16</b></td><td><b>8</b></td><td><b>4</b></td><td><b>2</b></td><td><b>1</b></td></tr>
+</table>
+<h4>10진수 → 2진수: 큰 수부터 빼기</h4>
+<pre>예제: 172 를 2진수로
+172 - 128 = 44   → 128 사용 (1)
+ 44 -  64 = 불가  → 64 미사용 (0)
+ 44 -  32 = 12   → 32 사용 (1)
+ 12 -  16 = 불가  → 16 미사용 (0)
+ 12 -   8 =  4   → 8 사용 (1)
+  4 -   4 =  0   → 4 사용 (1), 나머지 0
+답: 10101100</pre>
+<h4>2진수 → 10진수: 1인 자리의 값을 더하기</h4>
+<pre>예제: 11000000 → 128 + 64 = 192
+예제: 11111111 → 128+64+32+16+8+4+2+1 = 255</pre>
+<div class="tip"><b>★ 시험 포인트</b> — 자주 나오는 값은 저절로 외워질 때까지: 128, 192, 224, 240, 248, 252, 254, 255. 이것은 왼쪽부터 1이 하나씩 늘어나는 패턴(10000000, 11000000, 11100000, ...)으로, 3주차 서브넷 마스크에서 계속 만납니다.</div>
+
+<div class="labtitle">LAB 6 — 2진수 변환 연습기 (매일 10분 × 이번 주 내내)</div>
+<div class="lab-goal"><b>실습 목표:</b> 아래 연습기로 매일 10문제. 이번 주 금요일까지 10문제를 5분 안에 풀 수 있으면 합격.</div>
+<div class="practice" id="binPractice">
+  <span class="score" id="binScore">0 / 0</span>
+  <div><b>2진수 변환 연습</b></div>
+  <div class="q" id="binQ">문제를 불러오는 중...</div>
+  <input type="text" id="binA" placeholder="정답 입력" autocomplete="off">
+  <button onclick="binCheck()">확인</button>
+  <button class="alt" onclick="binNew()">다음 문제</button>
+  <div class="fb" id="binFb"></div>
+</div>
+<div class="note"><b>✎ 이해 포인트</b> — 답이 틀렸을 때가 학습 기회입니다. 어느 자리에서 틀렸는지 종이에 표를 그려 다시 계산해 보세요.</div>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>10진수 192, 224, 100을 각각 2진수로 변환하세요.
+<details><summary>정답 보기</summary>192 = 11000000 (128+64) / 224 = 11100000 (128+64+32) / 100 = 01100100 (64+32+4)</details></li>
+<li>2진수 10101100, 11110000, 00001010을 각각 10진수로 변환하세요.
+<details><summary>정답 보기</summary>10101100 = 172 / 11110000 = 240 / 00001010 = 10</details></li>
+<li>한 옥텟이 가질 수 있는 최솟값과 최댓값은? 그 이유는?
+<details><summary>정답 보기</summary>0 (00000000) ~ 255 (11111111). 8비트로 표현 가능한 조합이 2^8 = 256가지이기 때문입니다.</details></li>
+</ol>
+
+<h2 id="day2">Day 2 — IPv4 구조: 네트워크부와 호스트부</h2>
+<h3>개념 1. 주소는 두 부분으로 나뉜다</h3>
+<p>IP 주소는 '어느 네트워크(동네)인가'를 나타내는 <b>네트워크부</b>와, '그 네트워크의 어느 장치(번지)인가'를 나타내는 <b>호스트부</b>로 나뉩니다. 어디까지가 네트워크부인지 알려주는 것이 <b>서브넷 마스크</b>입니다.</p>
+<pre>192.168.1.10 /24 의 의미
+11000000.10101000.00000001 . 00001010
+└────── 네트워크부 (24비트) ──────┘ └호스트부(8비트)┘
+
+마스크: 11111111.11111111.11111111.00000000 = 255.255.255.0 = /24
+        (1 = 네트워크부, 0 = 호스트부)</pre>
+<p>같은 네트워크부를 가진 장치끼리만 (라우터 없이) 직접 통신할 수 있습니다. 1주차 Day 1 실험에서 192.168.1.1과 192.168.2.2가 통신하지 못한 이유가 바로 이것입니다.</p>
+<div class="tip"><b>★ 시험 포인트</b> — /24 처럼 슬래시 뒤에 '1의 개수'를 쓰는 표기를 CIDR(프리픽스) 표기라고 합니다. 255.255.255.0 ↔ /24, 255.255.0.0 ↔ /16, 255.0.0.0 ↔ /8 은 즉시 변환할 수 있어야 합니다.</div>
+
+<div class="labtitle">LAB 7 — 통신 가능 범위 실험 (30분)</div>
+<div class="lab-goal"><b>실습 목표:</b> 1주차 스위치 네트워크에서 IP와 마스크를 바꿔가며 '같은 네트워크'의 경계를 직접 확인한다.</div>
+<ol class="steps">
+<li>week1-switch.pkt 열기 (스위치 + PC 4대)</li>
+<li>IP를 다음처럼 변경: PC0=<b>192.168.1.11/24</b>, PC1=<b>192.168.1.12/24</b>, PC2=<b>192.168.2.11/24</b>, PC3=<b>192.168.2.12/24</b></li>
+<li>예상해 보기: PC0→PC1은? PC0→PC2는? 그 다음 실제로 ping 해서 확인
+<pre>PC0 → PC1 (192.168.1.12)  : 성공  (같은 네트워크부 192.168.1)
+PC0 → PC2 (192.168.2.11)  : 실패  (네트워크부가 다름 — 라우터 필요)
+PC2 → PC3 (192.168.2.12)  : 성공  (같은 네트워크부 192.168.2)</pre></li>
+<li>이번엔 PC0과 PC2의 마스크만 <b>255.255.0.0 (/16)</b>으로 변경 → PC0에서 ping 192.168.2.11 다시 시도</li>
+<li>결과 해석: /16이면 네트워크부가 '192.168'까지라서 192.168.1.x와 192.168.2.x가 같은 네트워크가 됨 → 통신 성공. 단, 한쪽만 /16이고 상대가 /24면 응답이 되돌아오지 못해 실패할 수 있음 — 마스크는 네트워크 전체가 통일해야 하는 이유</li>
+<li>실험 후 모두 원래대로(192.168.1.11~14 /24) 복구하고 저장</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>10.1.2.3/8 에서 네트워크부와 호스트부를 구분하세요.
+<details><summary>정답 보기</summary>/8이므로 첫 옥텟(10)이 네트워크부, 나머지(1.2.3)가 호스트부입니다.</details></li>
+<li>172.16.10.1/16 과 172.17.10.1/16 은 같은 네트워크인가요?
+<details><summary>정답 보기</summary>아니요. /16이면 앞 두 옥텟이 네트워크부인데 172.16 ≠ 172.17 이므로 다른 네트워크입니다. 통신하려면 라우터가 필요합니다.</details></li>
+<li>왜 같은 네트워크 안의 장치들은 서브넷 마스크를 통일해야 하나요?
+<details><summary>정답 보기</summary>마스크가 다르면 각 장치가 생각하는 '우리 네트워크의 범위'가 달라집니다. 한쪽은 직접 통신이 된다고 판단해 보내고, 상대는 다른 네트워크라고 판단해 게이트웨이로 응답을 보내는 식으로 어긋나 통신이 실패하거나 불안정해집니다.</details></li>
+</ol>
+
+<h2 id="day3">Day 3 — 네트워크 주소·브로드캐스트·호스트 범위</h2>
+<h3>개념 1. 호스트에 줄 수 없는 두 주소</h3>
+<p>어떤 네트워크든 다음 두 주소는 예약되어 있어 호스트(PC 등)에 할당할 수 없습니다.</p>
+<table>
+<tr><th>주소</th><th>정의</th><th>예 (192.168.1.0/24)</th></tr>
+<tr><td><b>네트워크 주소</b></td><td>호스트부가 전부 0 — 네트워크 자체의 이름</td><td>192.168.1.0</td></tr>
+<tr><td><b>브로드캐스트 주소</b></td><td>호스트부가 전부 1 — 네트워크 전원에게 발송</td><td>192.168.1.255</td></tr>
+</table>
+<p>따라서 <b>사용 가능한 호스트 수 = 2^(호스트 비트 수) − 2</b> 입니다. /24라면 호스트 비트가 8개이므로 2⁸−2 = 254개.</p>
+<h3>개념 2. 계산 절차 (3주차 서브네팅의 몸풀기)</h3>
+<pre>문제: 192.168.10.55/24 의 네트워크 주소, 브로드캐스트, 호스트 범위는?
+
+① 호스트부 = 마지막 옥텟 (마스크가 255.255.255.0 이므로)
+② 네트워크 주소  = 호스트부를 0으로   → 192.168.10.0
+③ 브로드캐스트   = 호스트부를 255로  → 192.168.10.255
+④ 호스트 범위    = 그 사이           → 192.168.10.1 ~ 192.168.10.254</pre>
+<div class="note"><b>✎ 이해 포인트</b> — /24, /16, /8처럼 옥텟 경계로 딱 떨어지는 경우는 이렇게 쉽습니다. /26처럼 옥텟 중간에서 잘리는 경우가 3주차의 주제입니다. 지금은 '호스트부 전부 0 = 네트워크, 전부 1 = 브로드캐스트' 원리를 확실히 하세요.</div>
+
+<div class="labtitle">LAB 8 — 예약 주소를 PT로 검증하기 (20분)</div>
+<div class="lab-goal"><b>실습 목표:</b> 네트워크 주소와 브로드캐스트 주소를 호스트에 넣으면 실제로 어떻게 되는지 확인한다.</div>
+<ol class="steps">
+<li>week1-switch.pkt 에서 PC3의 IP를 <b>192.168.1.0</b> (네트워크 주소)으로 설정 시도 → PT가 "invalid" 경고를 내거나, 설정돼도 다른 PC에서 ping이 정상 동작하지 않음을 확인</li>
+<li>이번엔 PC3에 <b>192.168.1.255</b> (브로드캐스트 주소) 설정 시도 → 같은 방식으로 확인</li>
+<li>PC3를 <b>192.168.1.14</b>로 복구</li>
+<li>PC0의 Command Prompt에서 <b>ping 192.168.1.255</b> (브로드캐스트로 ping) → 여러 PC가 동시에 응답하거나, 시뮬레이션 모드에서 봉투가 전체로 퍼지는 것 관찰</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>172.16.99.200/16 의 네트워크 주소, 브로드캐스트 주소, 호스트 범위를 구하세요.
+<details><summary>정답 보기</summary>/16 → 뒤 두 옥텟이 호스트부. 네트워크 172.16.0.0, 브로드캐스트 172.16.255.255, 호스트 범위 172.16.0.1 ~ 172.16.255.254 (2¹⁶−2 = 65,534개).</details></li>
+<li>/16 네트워크 하나에 담을 수 있는 호스트는 몇 개인가요? 계산식과 함께 쓰세요.
+<details><summary>정답 보기</summary>호스트 비트 16개 → 2¹⁶ − 2 = 65,534개. (−2는 네트워크 주소와 브로드캐스트 제외)</details></li>
+<li>어떤 회사에 PC가 300대 있습니다. /24 하나로 충분한가요?
+<details><summary>정답 보기</summary>부족합니다. /24는 254개까지만 가능. /23이면 호스트 비트 9개 → 2⁹−2 = 510개로 충분합니다.</details></li>
+</ol>
+
+<h2 id="day4">Day 4 — 클래스·사설 IP·특수 주소 + DHCP 실습</h2>
+<h3>개념 1. IP 클래스 — 옛날 방식이지만 시험엔 나온다</h3>
+<p>과거에는 첫 옥텟 값에 따라 네트워크 크기를 A/B/C 클래스로 나눴습니다. 지금은 CIDR(프리픽스)로 유연하게 나누지만, 용어는 여전히 시험과 실무에서 쓰입니다.</p>
+<table>
+<tr><th>클래스</th><th>첫 옥텟</th><th>기본 마스크</th><th>비고</th></tr>
+<tr><td>A</td><td>1 ~ 126</td><td>255.0.0.0 (/8)</td><td>127은 루프백으로 예약</td></tr>
+<tr><td>B</td><td>128 ~ 191</td><td>255.255.0.0 (/16)</td><td></td></tr>
+<tr><td>C</td><td>192 ~ 223</td><td>255.255.255.0 (/24)</td><td></td></tr>
+<tr><td>D</td><td>224 ~ 239</td><td>−</td><td>멀티캐스트 전용</td></tr>
+<tr><td>E</td><td>240 ~ 255</td><td>−</td><td>연구용</td></tr>
+</table>
+<h3>개념 2. 사설 IP (RFC 1918) — 암기 필수</h3>
+<table>
+<tr><th>대역</th><th>범위</th><th>클래스</th></tr>
+<tr><td>10.0.0.0/8</td><td>10.0.0.0 ~ 10.255.255.255</td><td>A</td></tr>
+<tr><td>172.16.0.0/12</td><td>172.16.0.0 ~ 172.31.255.255</td><td>B</td></tr>
+<tr><td>192.168.0.0/16</td><td>192.168.0.0 ~ 192.168.255.255</td><td>C</td></tr>
+</table>
+<p>사설 IP는 내부망 전용이라 인터넷에서 라우팅되지 않으며, 누구나 자유롭게 씁니다(집 공유기가 192.168.x.x인 이유). 인터넷에 나갈 때는 NAT가 공인 IP로 변환해 줍니다(7~9주차).</p>
+<h3>개념 3. 특수 주소</h3>
+<ul>
+<li><b>127.0.0.1 (루프백):</b> 자기 자신. 네트워크 스택 테스트용 (ping 127.0.0.1)</li>
+<li><b>169.254.x.x (APIPA):</b> DHCP 실패 시 OS가 스스로 할당 — 이 주소가 보이면 "DHCP에 문제가 있구나"라고 읽어야 함</li>
+<li><b>0.0.0.0:</b> '모든 네트워크' 또는 '주소 없음' (기본 경로 0.0.0.0/0에서 재등장)</li>
+</ul>
+<h3>개념 4. DHCP — IP를 자동으로 나눠주는 서비스</h3>
+<p>지금까지는 PC마다 IP를 손으로 입력(Static)했지만, 실제 환경에서는 DHCP 서버가 자동으로 나눠줍니다. 과정은 4단계 <b>DORA</b>: Discover(PC가 브로드캐스트로 "DHCP 서버 있어요?") → Offer(서버가 "이 IP 어때?") → Request(PC가 "그걸로 주세요") → Ack(서버가 "확정!").</p>
+<div class="tip"><b>★ 시험 포인트</b> — DORA 순서와 'Discover는 브로드캐스트'라는 점, DHCP는 UDP 67(서버)/68(클라이언트)을 쓴다는 점이 출제 포인트입니다.</div>
+
+<div class="labtitle">LAB 9 — DHCP 서버 구축 + APIPA 관찰 (30~40분)</div>
+<div class="lab-goal"><b>실습 목표:</b> 서버가 IP를 자동 할당하는 것과, DHCP가 없을 때 APIPA(169.254.x.x)가 나타나는 것을 직접 확인한다.</div>
+<ol class="steps">
+<li>week1-final.pkt 열기 (스위치 + PC 3~4대 + Server0)</li>
+<li>Server0 → Services → <b>DHCP</b> → Service <b>On</b> → 설정: Default Gateway <b>192.168.1.1</b>, DNS Server <b>192.168.1.100</b>, Start IP <b>192.168.1.50</b>, Subnet Mask <b>255.255.255.0</b>, Maximum Users <b>50</b> → <b>Save</b></li>
+<li>PC0 → IP Configuration → <b>Static을 DHCP로 변경</b> → 몇 초 내에 192.168.1.50대의 IP를 자동으로 받는 것 확인</li>
+<li>PC0 Command Prompt에서 <b>ipconfig /all</b> → 받은 IP, 마스크, DNS가 서버 설정과 일치하는지 확인. <b>ipconfig /release</b> 후 <b>ipconfig /renew</b> 로 반납/재할당도 해보기</li>
+<li>나머지 PC들도 DHCP로 전환 → 각각 다른 IP를 받는 것 확인</li>
+<li><b>APIPA 실험:</b> Server0의 DHCP Service를 <b>Off</b> → PC0에서 ipconfig /release 후 /renew → 한참 기다리면 <b>169.254.x.x</b> 주소가 잡히는 것 확인 (= "DHCP 서버를 못 찾았다"는 신호)</li>
+<li>DHCP를 다시 On 하고 PC들이 정상 IP를 받는 것까지 확인 후 <b>week2.pkt</b>로 저장</li>
+<li>심화: 시뮬레이션 모드에서 필터에 DHCP를 켜고 /renew → DORA 4단계 봉투가 오가는 것 관찰</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>다음 중 사설 IP를 모두 고르세요: 10.5.5.5 / 172.32.1.1 / 172.20.1.1 / 192.169.1.1 / 192.168.100.100
+<details><summary>정답 보기</summary>10.5.5.5 (10/8 대역), 172.20.1.1 (172.16~31 대역), 192.168.100.100 (192.168/16 대역). — 172.32.x.x와 192.169.x.x는 사설 대역 밖이므로 공인 IP입니다. 함정 단골!</details></li>
+<li>회사 PC에서 ipconfig를 쳤더니 169.254.10.20이 나왔습니다. 무엇을 의미하며 무엇부터 확인해야 하나요?
+<details><summary>정답 보기</summary>APIPA 주소 = PC가 DHCP 서버로부터 IP를 받지 못했다는 뜻. DHCP 서버 동작 여부, 케이블/스위치 연결, VLAN 설정 등 'PC와 DHCP 서버 사이의 경로'를 확인해야 합니다.</details></li>
+<li>DHCP의 DORA 4단계를 순서대로 쓰고, 각 단계가 브로드캐스트인지 유니캐스트인지 구분해 보세요.
+<details><summary>정답 보기</summary>Discover(브로드캐스트) → Offer(유니캐스트*) → Request(브로드캐스트) → Ack(유니캐스트*). (*구현에 따라 브로드캐스트일 수도 있으나, 시험 수준에서는 Discover/Request가 브로드캐스트라는 점이 핵심)</details></li>
+</ol>
+
+<h2 id="day5">Day 5 — 종합 훈련: 주소를 읽는 속도 올리기</h2>
+<h3>오늘의 목표</h3>
+<p>새 개념 없이, 이번 주 배운 것을 속도로 끌어올리는 날입니다. ① Day 1 연습기에서 10문제 5분 통과 ② 아래 주소 분석 연습기 10문제 ③ 확인 문제. 막히는 유형이 있으면 해당 요일로 돌아가 복습하세요.</p>
+<div class="labtitle">LAB 10 — 주소 분석 연습기</div>
+<div class="lab-goal"><b>실습 목표:</b> 무작위 IP를 보고 클래스 / 사설·공인 / 네트워크 주소를 즉시 판별한다. (옥텟 경계 마스크만 출제 — 옥텟 중간 마스크는 3주차에서)</div>
+<div class="practice" id="ipPractice">
+  <span class="score" id="ipScore">0 / 0</span>
+  <div><b>IP 주소 분석 연습</b></div>
+  <div class="q" id="ipQ">문제를 불러오는 중...</div>
+  <div id="ipChoices" style="margin:10px 0"></div>
+  <button class="alt" onclick="ipNew()">다음 문제</button>
+  <div class="fb" id="ipFb"></div>
+</div>
+<h4>✔ 확인 문제 (이번 주 총정리)</h4>
+<ol>
+<li>195.100.5.77/24 → 클래스, 공인/사설, 네트워크 주소, 브로드캐스트, 호스트 범위를 모두 쓰세요.
+<details><summary>정답 보기</summary>C 클래스(192~223), 공인 IP(사설 대역 아님), 네트워크 195.100.5.0, 브로드캐스트 195.100.5.255, 호스트 195.100.5.1~254.</details></li>
+<li>10.200.30.40/8 → 같은 항목을 쓰세요.
+<details><summary>정답 보기</summary>A 클래스, 사설 IP(10/8), 네트워크 10.0.0.0, 브로드캐스트 10.255.255.255, 호스트 10.0.0.1 ~ 10.255.255.254.</details></li>
+<li>서브넷 마스크 255.255.255.0을 CIDR로, /16을 10진 마스크로, 255.0.0.0을 CIDR로 쓰세요.
+<details><summary>정답 보기</summary>255.255.255.0 = /24, /16 = 255.255.0.0, 255.0.0.0 = /8.</details></li>
+<li>DHCP로 IP를 받는 PC가 부팅 직후 보내는 첫 메시지의 이름과, 그 메시지의 목적지 MAC 주소는?
+<details><summary>정답 보기</summary>DHCP Discover, 목적지 MAC은 브로드캐스트 FF:FF:FF:FF:FF:FF (아직 서버가 어디 있는지 모르므로).</details></li>
+</ol>
+
+<h2 id="weekend">주말 — 종합 미션 + 다음 주 예고</h2>
+<h3>미션: DHCP 사무실 네트워크 구축 (60~90분)</h3>
+<p>새 파일에서, 이번에도 요구사항만 보고 혼자 구축하세요.</p>
+<ul>
+<li>2960 스위치 1대, PC 4대, 서버 1대(<b>172.16.0.100/16</b> — 이번엔 B클래스 사설 대역!)</li>
+<li>서버에 DHCP 구성: Start IP 172.16.0.10, 마스크 255.255.0.0, DNS 172.16.0.100, Maximum Users 20</li>
+<li>모든 PC는 DHCP로 IP 자동 수령 → ipconfig /all로 확인</li>
+<li>서버에 HTTP + DNS(www.office.com → 172.16.0.100) 구성 → 모든 PC에서 도메인으로 웹 접속</li>
+<li>PC 1대를 일부러 <b>Static 192.168.1.5/24</b>로 설정 → 아무와도 통신 안 되는 것 확인 → 이유를 말로 설명해보기 → DHCP로 복구</li>
+</ul>
+<h4>검증 체크리스트</h4>
+<table>
+<tr><th>항목</th><th>확인</th></tr>
+<tr><td>모든 PC가 172.16.0.x 대역 IP를 DHCP로 수령</td><td>☐</td></tr>
+<tr><td>PC ↔ PC ping 성공</td><td>☐</td></tr>
+<tr><td>도메인(www.office.com)으로 웹 접속 성공</td><td>☐</td></tr>
+<tr><td>잘못된 Static PC가 통신 불가한 이유를 설명 가능</td><td>☐</td></tr>
+<tr><td>2진수 변환 10문제 5분 통과 (Day 1 연습기)</td><td>☐</td></tr>
+</table>
+<h3>다음 주 예고 — 3주차</h3>
+<p>드디어 서브네팅입니다. 이번 주에 만든 '2진수 눈'으로 /26, /27 같은 옥텟 중간 마스크를 정복하고, 라우터 CLI에 입문합니다. CCNA 1차 관문이니 이번 주 기초를 탄탄히!</p>
+
+</main>
+<a class="top" href="#top0" title="맨 위로">↑</a>
+<footer>CCNA 실습 통합 교재 · 2주차 · <a href="index.html">홈으로</a> · <a href="week1.html">1주차</a></footer>
+<script>
+// ---------- Day1 binary practice ----------
+let binMode, binAns, binOk=0, binTot=0;
+function binNew(){
+  binMode = Math.random()<0.5;
+  const n = Math.floor(Math.random()*256);
+  const b = n.toString(2).padStart(8,'0');
+  if(binMode){ document.getElementById('binQ').textContent = `10진수 ${n} → 2진수는?`; binAns = b; }
+  else{ document.getElementById('binQ').textContent = `2진수 ${b} → 10진수는?`; binAns = String(n); }
+  document.getElementById('binA').value=''; document.getElementById('binFb').textContent='';
+  document.getElementById('binA').focus();
+}
+function binCheck(){
+  const v = document.getElementById('binA').value.trim().replace(/^0+(?=\d)/, binMode?'$&':'');
+  if(!v) return;
+  binTot++;
+  const norm = binMode ? v.padStart(8,'0') : String(parseInt(v,10));
+  const fb = document.getElementById('binFb');
+  if(norm===binAns){ binOk++; fb.textContent='정답! 🎉'; fb.className='fb ok'; setTimeout(binNew, 900); }
+  else{ fb.textContent=`오답. 정답은 ${binAns}`; fb.className='fb no'; }
+  document.getElementById('binScore').textContent = `${binOk} / ${binTot}`;
+}
+document.getElementById('binA').addEventListener('keydown',e=>{ if(e.key==='Enter') binCheck(); });
+binNew();
+
+// ---------- Day5 IP analysis practice ----------
+let ipAns, ipOk=0, ipTot=0;
+const ipTypes=[
+  {q:'클래스는?', opts:['A','B','C','D'], f:o=> o<=126?'A':o<=191?'B':o<=223?'C':'D'},
+  {q:'사설 IP인가, 공인 IP인가?', opts:['사설','공인'], f:(o,ip)=>{
+    const [a,b]=ip; return (a===10||(a===172&&b>=16&&b<=31)||(a===192&&b===168))?'사설':'공인';}},
+  {q:'기본 마스크(클래스풀) 기준 네트워크 주소는?', opts:null, f:(o,ip)=>{
+    if(o<=126) return `${ip[0]}.0.0.0`; if(o<=191) return `${ip[0]}.${ip[1]}.0.0`; return `${ip[0]}.${ip[1]}.${ip[2]}.0`;}}
+];
+function ipNew(){
+  let a; do{ a = 1+Math.floor(Math.random()*223); }while(a===127);
+  const ip=[a, Math.floor(Math.random()*256), Math.floor(Math.random()*256), 1+Math.floor(Math.random()*254)];
+  const t = ipTypes[Math.floor(Math.random()*ipTypes.length)];
+  document.getElementById('ipQ').textContent = `${ip.join('.')} — ${t.q}`;
+  ipAns = t.f(a, ip);
+  const box = document.getElementById('ipChoices'); box.innerHTML='';
+  let opts = t.opts;
+  if(!opts){ // network-address question: build 4 choices
+    const correct = ipAns;
+    const set = new Set([correct, `${ip[0]}.0.0.0`, `${ip[0]}.${ip[1]}.0.0`, `${ip[0]}.${ip[1]}.${ip[2]}.0`]);
+    opts=[...set];
+  }
+  opts.forEach(o=>{
+    const b=document.createElement('button'); b.textContent=o; b.style.margin='3px';
+    b.onclick=()=>ipCheck(o); box.appendChild(b);
+  });
+  document.getElementById('ipFb').textContent='';
+}
+function ipCheck(v){
+  ipTot++;
+  const fb=document.getElementById('ipFb');
+  if(v===ipAns){ ipOk++; fb.textContent='정답! 🎉'; fb.className='fb ok'; setTimeout(ipNew,900); }
+  else{ fb.textContent=`오답. 정답은 ${ipAns}`; fb.className='fb no'; }
+  document.getElementById('ipScore').textContent=`${ipOk} / ${ipTot}`;
+}
+ipNew();
+</script>
+</body>
+</html>

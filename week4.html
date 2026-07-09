@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4주차 — VLAN과 트렁킹 | CCNA 학습</title>
+<style>
+:root{--navy:#1f4e79;--blue:#2e75b6;--bg:#fafbfc;--txt:#24292f;--line:#d8dee4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;line-height:1.75}
+nav{position:sticky;top:0;background:var(--navy);z-index:10;padding:0 8px;overflow-x:auto;white-space:nowrap}
+nav a{display:inline-block;color:#cfe2f3;text-decoration:none;padding:10px 12px;font-size:.88em}
+nav a:hover{color:#fff;background:rgba(255,255,255,.1)}
+header{background:var(--navy);color:#fff;padding:30px 20px;text-align:center}
+header h1{margin:0 0 6px;font-size:1.5em}
+header p{margin:0;opacity:.85;font-size:.92em}
+main{max-width:780px;margin:0 auto;padding:20px 16px 60px}
+h2{color:var(--navy);font-size:1.4em;margin-top:52px;padding-top:14px;border-top:3px solid var(--navy)}
+h3{color:var(--blue);border-bottom:2px solid var(--blue);padding-bottom:5px;margin-top:34px}
+h4{margin-top:26px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}
+th{background:#d5e8f0}
+tr:nth-child(even) td{background:#f3f7fa}
+pre{background:#f2f2f2;border:1px solid #e1e4e8;border-radius:6px;padding:12px 14px;overflow-x:auto;font-size:.86em;line-height:1.5}
+code{font-family:Consolas,'D2Coding',monospace}
+.tip,.note,.warn,.lab-goal{padding:12px 14px;margin:16px 0;border-radius:0 6px 6px 0}
+.tip{background:#fff2cc;border-left:4px solid #e6b800}
+.note{background:#e2efda;border-left:4px solid #6aa84f}
+.warn{background:#fce4ec;border-left:4px solid #e06666}
+.labtitle{background:var(--navy);color:#fff;padding:10px 16px;border-radius:6px;font-weight:bold;font-size:1.08em;margin-top:36px}
+.lab-goal{background:#e8f0f8;border-left:4px solid var(--blue)}
+ol.steps>li{margin-bottom:12px}
+ul li{margin-bottom:6px}
+details{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:bold;color:var(--blue)}
+details[open]{border-color:var(--blue)}
+a{color:var(--blue)}
+footer{text-align:center;color:#999;font-size:.85em;padding:24px}
+.top{position:fixed;right:14px;bottom:14px;background:var(--blue);color:#fff;text-decoration:none;padding:9px 13px;border-radius:50%;font-size:1em;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+@media(max-width:600px){table{font-size:.83em}th,td{padding:6px 7px}}
+</style>
+</head>
+<body id="top0">
+<nav>
+  <a href="index.html">🏠 홈</a><a href="week3.html">◀ 3주차</a><a href="#day1">Day 1</a><a href="#day2">Day 2</a><a href="#day3">Day 3</a><a href="#day4">Day 4</a><a href="#day5">Day 5</a><a href="#weekend">주말 미션</a><a href="week5.html">5주차 ▶</a>
+</nav>
+<header>
+  <h1>4주차 — VLAN과 트렁킹: 스위치를 논리적으로 쪼개기</h1>
+  <p>목표: VLAN 생성·할당·트렁크·인터VLAN 라우팅까지 스위칭의 핵심을 손으로 익힌다.</p>
+</header>
+<main>
+
+<h2 id="day1">Day 1 — VLAN: 하나의 스위치, 여러 개의 네트워크</h2>
+<h3>개념 1. VLAN이 해결하는 문제</h3>
+<p>스위치 하나에 영업부와 인사부 PC가 섞여 있으면, 모두가 같은 네트워크 = 같은 브로드캐스트 도메인입니다. 브로드캐스트가 전 부서에 퍼지고(성능), 인사부 서버에 영업부가 접근할 수 있습니다(보안). <b>VLAN은 스위치를 논리적으로 쪼개서, 물리적으로 같은 스위치라도 서로 다른 네트워크처럼 동작하게 만듭니다.</b></p>
+<ul>
+<li>VLAN이 다르면 같은 스위치에 꽂혀 있어도 통신 불가 (라우터/L3 스위치 필요)</li>
+<li>VLAN 하나 = 브로드캐스트 도메인 하나 = 보통 서브넷 하나</li>
+<li>기본적으로 모든 포트는 VLAN 1 소속 (그래서 지금까지 다 통신이 됐던 것)</li>
+</ul>
+<h3>개념 2. 액세스 포트</h3>
+<p>PC가 꽂히는 포트는 <b>액세스 포트</b>로, 딱 하나의 VLAN에 소속됩니다.</p>
+<pre>Switch(config)# vlan 10                 ← VLAN 생성
+Switch(config-vlan)# name SALES
+Switch(config)# interface fa0/1
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport access vlan 10
+Switch# show vlan brief                 ← 확인</pre>
+<div class="tip"><b>★ 시험 포인트</b> — VLAN 1은 기본 VLAN(삭제 불가). 범위: 일반 1~1005, 확장 1006~4094. show vlan brief로 포트-VLAN 매핑 확인.</div>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>같은 스위치의 fa0/1(VLAN 10)과 fa0/2(VLAN 20)에 연결된 PC끼리 ping이 될까요?
+<details><summary>정답 보기</summary>안 됩니다. VLAN이 다르면 2계층에서 분리되어, 통신하려면 3계층 장비(라우터/L3 스위치)를 거쳐야 합니다.</details></li>
+<li>VLAN 하나가 브로드캐스트 도메인 하나라는 말의 의미는?
+<details><summary>정답 보기</summary>브로드캐스트 프레임(예: ARP 요청)이 같은 VLAN 포트로만 플러딩되고 다른 VLAN으로는 넘어가지 않는다는 뜻입니다.</details></li>
+</ol>
+
+<h2 id="day2">Day 2 — LAB: VLAN으로 부서 분리</h2>
+<div class="labtitle">LAB 13 — 한 스위치에서 VLAN 분리 (40분)</div>
+<div class="lab-goal"><b>실습 목표:</b> VLAN 생성/할당 후 같은 VLAN만 통신되는 것을 확인한다.</div>
+<pre>          Switch0 (2960)
+   Fa0/1   Fa0/2   Fa0/3   Fa0/4
+    PC0     PC1     PC2     PC3
+  [VLAN10][VLAN10][VLAN20][VLAN20]
+   .11      .12     .13     .14     (모두 192.168.1.x/24)</pre>
+<ol class="steps">
+<li>스위치 1대 + PC 4대, 전부 192.168.1.11~14/24 로 설정 (일부러 같은 서브넷!)</li>
+<li>먼저 전부 ping 되는 것 확인 (모두 VLAN 1이므로)</li>
+<li>스위치 CLI:
+<pre>Switch&gt; enable
+Switch# conf t
+Switch(config)# vlan 10
+Switch(config-vlan)# name SALES
+Switch(config-vlan)# vlan 20
+Switch(config-vlan)# name HR
+Switch(config-vlan)# exit
+Switch(config)# interface range fa0/1 - 2      ← 여러 포트 한 번에!
+Switch(config-if-range)# switchport mode access
+Switch(config-if-range)# switchport access vlan 10
+Switch(config-if-range)# interface range fa0/3 - 4
+Switch(config-if-range)# switchport access vlan 20
+Switch(config-if-range)# end
+Switch# show vlan brief</pre></li>
+<li>PC0→PC1 ping 성공(같은 VLAN 10), PC0→PC2 ping <b>실패</b>(다른 VLAN) 확인 — IP가 같은 대역인데도 안 되는 것이 포인트!</li>
+<li>시뮬레이션 모드에서 PC0의 ARP 브로드캐스트가 fa0/2로만 가는 것 확인 (어제 배운 '브로드캐스트 도메인 분리'를 눈으로)</li>
+<li><b>week4.pkt</b> 저장</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>show vlan brief에서 fa0/3이 여전히 VLAN 1에 있다면 어떤 명령을 빠뜨린 걸까요?
+<details><summary>정답 보기</summary>switchport access vlan 20 (또는 interface range 지정 누락). 포트는 명시적으로 옮기기 전까지 VLAN 1에 남습니다.</details></li>
+<li>interface range 명령의 장점은?
+<details><summary>정답 보기</summary>여러 포트(fa0/1 - 2 등)에 같은 설정을 한 번에 적용해 실수와 시간을 줄입니다.</details></li>
+</ol>
+
+<h2 id="day3">Day 3 — 트렁크: 스위치와 스위치 잇기</h2>
+<h3>개념 1. 문제 상황</h3>
+<p>VLAN 10과 20이 스위치 2대에 걸쳐 있다면? 스위치 간 연결을 VLAN마다 케이블 하나씩 쓰는 건 낭비입니다. <b>트렁크 포트</b>는 케이블 하나로 여러 VLAN의 트래픽을 나릅니다. 각 프레임에 'VLAN 몇 번 소속'이라는 꼬리표(태그)를 붙이는 표준이 <b>IEEE 802.1Q</b>입니다.</p>
+<pre>Switch(config)# interface g0/1
+Switch(config-if)# switchport mode trunk
+Switch# show interfaces trunk            ← 트렁크 상태·허용 VLAN 확인</pre>
+<h3>개념 2. 네이티브 VLAN</h3>
+<p>802.1Q에서 태그 없이 다니는 VLAN이 <b>네이티브 VLAN</b>(기본 VLAN 1)입니다. 양쪽 스위치의 네이티브 VLAN이 다르면 경고가 뜨고 트래픽이 엉킵니다 — 반드시 일치시켜야 하며, 보안상 미사용 VLAN으로 바꾸는 것을 권장합니다.</p>
+<div class="tip"><b>★ 시험 포인트</b> — 액세스 포트=1개 VLAN·태그 없음, 트렁크 포트=여러 VLAN·802.1Q 태그. 네이티브 VLAN은 트렁크에서 태그 없이 전달. switchport trunk allowed vlan 10,20 으로 허용 VLAN 제한 가능.</div>
+<div class="labtitle">LAB 14 — 두 스위치 트렁크 연결 (40분)</div>
+<pre>PC0(V10,.11)┐                        ┌PC2(V10,.13)
+            Switch0 ══(트렁크 g0/1)══ Switch1
+PC1(V20,.21)┘                        └PC3(V20,.23)</pre>
+<ol class="steps">
+<li>week4.pkt 확장: 스위치 1대 추가, 스위치끼리 (교차 케이블, g0/1↔g0/1) 연결. PC 2대를 Switch1에 추가</li>
+<li>Switch1에도 VLAN 10, 20 생성 + PC2를 VLAN 10(fa0/1), PC3를 VLAN 20(fa0/2)에 할당. IP: PC2=192.168.1.13, PC3=192.168.1.23</li>
+<li>양쪽 스위치의 g0/1을 트렁크로:
+<pre>Switch(config)# interface g0/1
+Switch(config-if)# switchport mode trunk</pre></li>
+<li>PC0(V10)→PC2(V10) ping 성공, PC0→PC3(V20) 실패 확인 — 스위치를 건너도 VLAN 분리가 유지됨!</li>
+<li>show interfaces trunk 로 양쪽 트렁크 상태와 허용 VLAN 확인 후 저장</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>트렁크를 안 만들고 스위치 간 링크를 액세스(VLAN 10)로 두면 어떻게 되나요?
+<details><summary>정답 보기</summary>그 링크로는 VLAN 10 트래픽만 건너갑니다. VLAN 20은 스위치 간 통신 불가.</details></li>
+<li>802.1Q 태그에는 어떤 정보가 들어가나요?
+<details><summary>정답 보기</summary>핵심은 VLAN ID(12비트, 그래서 4094개)입니다. 수신 스위치가 이 태그를 보고 해당 VLAN으로만 전달합니다.</details></li>
+</ol>
+
+<h2 id="day4">Day 4 — 인터VLAN 라우팅: VLAN 사이에 다리 놓기</h2>
+<h3>개념. Router-on-a-Stick</h3>
+<p>VLAN 10과 20이 통신해야 할 때(예: 부서 간 파일 공유), 라우터의 물리 포트 하나를 <b>서브인터페이스</b>로 쪼개 VLAN마다 논리 게이트웨이를 만드는 방식이 Router-on-a-Stick입니다. 라우터↔스위치 링크는 트렁크여야 합니다.</p>
+<pre>R1(config)# interface g0/0
+R1(config-if)# no shutdown
+R1(config-if)# interface g0/0.10          ← 서브인터페이스
+R1(config-subif)# encapsulation dot1Q 10  ← VLAN 10 태그 처리
+R1(config-subif)# ip address 192.168.10.1 255.255.255.0
+R1(config-subif)# interface g0/0.20
+R1(config-subif)# encapsulation dot1Q 20
+R1(config-subif)# ip address 192.168.20.1 255.255.255.0</pre>
+<div class="note"><b>✎ 이해 포인트</b> — 이제부터 'VLAN = 서브넷'으로 IP 설계를 다시: VLAN 10 → 192.168.10.0/24, VLAN 20 → 192.168.20.0/24 처럼 VLAN 번호와 3번째 옥텟을 맞추면 관리가 쉽습니다. (요즘 실무는 L3 스위치의 SVI를 더 많이 쓰지만, 원리는 동일 — 6주차에서 소개)</div>
+<div class="labtitle">LAB 15 — Router-on-a-Stick (50분)</div>
+<ol class="steps">
+<li>새 파일: 2960 1대, 2911 1대, PC 2대. PC0=fa0/1(VLAN 10), PC1=fa0/2(VLAN 20), 라우터는 g0/0↔스위치 g0/1</li>
+<li>IP 재설계: PC0=192.168.10.10/24 (GW 192.168.10.1), PC1=192.168.20.10/24 (GW 192.168.20.1)</li>
+<li>스위치: VLAN 10/20 생성, 액세스 할당, 라우터 방향 g0/1은 <b>trunk</b></li>
+<li>라우터: 위 개념의 서브인터페이스 설정 그대로 입력</li>
+<li>PC0 → PC1 ping 성공 확인 (다른 VLAN인데 라우터를 거쳐 통신!) → traceroute(PT: tracert)로 192.168.10.1을 경유하는 것 확인</li>
+<li><b>week4-roas.pkt</b> 저장</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>encapsulation dot1Q 10 명령의 역할은?
+<details><summary>정답 보기</summary>이 서브인터페이스가 802.1Q 태그의 VLAN 10 프레임을 처리하도록 지정합니다. IP 주소보다 먼저 입력해야 합니다.</details></li>
+<li>Router-on-a-Stick에서 스위치의 라우터 방향 포트가 액세스 모드면 어떻게 되나요?
+<details><summary>정답 보기</summary>태그된 프레임이 오가지 못해 하나의 VLAN만 (또는 아무것도) 동작합니다. 반드시 트렁크여야 합니다.</details></li>
+</ol>
+
+<h2 id="day5">Day 5 — VTP·DTP: 알아야 끌 수 있다</h2>
+<h3>개념 1. DTP (Dynamic Trunking Protocol)</h3>
+<p>Cisco 스위치 포트는 기본적으로 상대와 협상해 트렁크가 될지 결정합니다(dynamic auto/desirable). 편리하지만 공격자가 트렁크를 유도할 수 있어, <b>실무·시험 모두 '수동 설정 + 협상 끄기'가 정답</b>입니다: switchport mode trunk(또는 access) + <code>switchport nonegotiate</code>.</p>
+<h3>개념 2. VTP (VLAN Trunking Protocol)</h3>
+<p>VLAN 정보를 스위치끼리 자동 동기화하는 Cisco 프로토콜(모드: server/client/transparent). 잘못 연결된 스위치가 VLAN DB를 덮어쓰는 사고로 악명이 높아, 실무에선 transparent로 끄는 경우가 많습니다. 시험엔 모드별 동작만 알면 충분합니다.</p>
+<table>
+<tr><th>VTP 모드</th><th>VLAN 생성/수정</th><th>동기화</th></tr>
+<tr><td>Server (기본)</td><td>가능</td><td>전파+수신</td></tr>
+<tr><td>Client</td><td>불가</td><td>수신만</td></tr>
+<tr><td>Transparent</td><td>가능(로컬만)</td><td>전달만 하고 자신은 무시</td></tr>
+</table>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>포트를 확실히 액세스로 고정하는 두 명령은?
+<details><summary>정답 보기</summary>switchport mode access + switchport nonegotiate (협상 차단).</details></li>
+<li>VTP client 모드 스위치에서 vlan 30을 만들려 하면?
+<details><summary>정답 보기</summary>거부됩니다. client는 VLAN을 만들거나 수정할 수 없고 server로부터 받기만 합니다.</details></li>
+</ol>
+
+<h2 id="weekend">주말 — 종합 미션</h2>
+<h3>미션: 2개 층 사무실 네트워크 (90분)</h3>
+<ul>
+<li>스위치 2대(층별), 라우터 1대, PC 4대(층×부서 조합), 트렁크로 스위치 연결</li>
+<li>VLAN 10(영업, 192.168.10.0/24), VLAN 20(인사, 192.168.20.0/24) — 두 층에 걸쳐 존재</li>
+<li>Router-on-a-Stick으로 VLAN 간 통신 성공</li>
+<li>검증: 같은 VLAN 다른 층 ping / 다른 VLAN ping(라우터 경유) / show vlan brief / show interfaces trunk</li>
+<li>도전: 트렁크에 switchport trunk allowed vlan 10,20 적용해보기</li>
+</ul>
+<h3>다음 주 예고 — 5주차</h3>
+<p>STP(스패닝 트리)입니다. 스위치를 이중화하면 왜 네트워크가 마비되는지, STP가 어떻게 살려내는지 — 그리고 EtherChannel로 링크를 묶는 법을 배웁니다.</p>
+
+</main>
+<a class="top" href="#top0" title="맨 위로">↑</a>
+<footer>CCNA 실습 통합 교재 · 4주차 · <a href="index.html">홈</a> · <a href="week3.html">◀ 3주차</a> · <a href="week5.html">5주차 ▶</a></footer>
+</body>
+</html>

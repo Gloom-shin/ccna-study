@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7주차 — 라우팅 기초와 정적 라우팅 | CCNA 학습</title>
+<style>
+:root{--navy:#1f4e79;--blue:#2e75b6;--bg:#fafbfc;--txt:#24292f;--line:#d8dee4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;line-height:1.75}
+nav{position:sticky;top:0;background:var(--navy);z-index:10;padding:0 8px;overflow-x:auto;white-space:nowrap}
+nav a{display:inline-block;color:#cfe2f3;text-decoration:none;padding:10px 12px;font-size:.88em}
+nav a:hover{color:#fff;background:rgba(255,255,255,.1)}
+header{background:var(--navy);color:#fff;padding:30px 20px;text-align:center}
+header h1{margin:0 0 6px;font-size:1.5em}
+header p{margin:0;opacity:.85;font-size:.92em}
+main{max-width:780px;margin:0 auto;padding:20px 16px 60px}
+h2{color:var(--navy);font-size:1.4em;margin-top:52px;padding-top:14px;border-top:3px solid var(--navy)}
+h3{color:var(--blue);border-bottom:2px solid var(--blue);padding-bottom:5px;margin-top:34px}
+h4{margin-top:26px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}
+th{background:#d5e8f0}
+tr:nth-child(even) td{background:#f3f7fa}
+pre{background:#f2f2f2;border:1px solid #e1e4e8;border-radius:6px;padding:12px 14px;overflow-x:auto;font-size:.86em;line-height:1.5}
+code{font-family:Consolas,'D2Coding',monospace}
+.tip,.note,.warn,.lab-goal{padding:12px 14px;margin:16px 0;border-radius:0 6px 6px 0}
+.tip{background:#fff2cc;border-left:4px solid #e6b800}
+.note{background:#e2efda;border-left:4px solid #6aa84f}
+.warn{background:#fce4ec;border-left:4px solid #e06666}
+.labtitle{background:var(--navy);color:#fff;padding:10px 16px;border-radius:6px;font-weight:bold;font-size:1.08em;margin-top:36px}
+.lab-goal{background:#e8f0f8;border-left:4px solid var(--blue)}
+ol.steps>li{margin-bottom:12px}
+ul li{margin-bottom:6px}
+details{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:bold;color:var(--blue)}
+details[open]{border-color:var(--blue)}
+a{color:var(--blue)}
+footer{text-align:center;color:#999;font-size:.85em;padding:24px}
+.top{position:fixed;right:14px;bottom:14px;background:var(--blue);color:#fff;text-decoration:none;padding:9px 13px;border-radius:50%;font-size:1em;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+@media(max-width:600px){table{font-size:.83em}th,td{padding:6px 7px}}
+</style>
+</head>
+<body id="top0">
+<nav>
+  <a href="index.html">🏠 홈</a><a href="week6.html">◀ 6주차</a><a href="#day1">Day 1</a><a href="#day2">Day 2</a><a href="#day3">Day 3</a><a href="#day4">Day 4</a><a href="#day5">Day 5</a><a href="#weekend">주말 미션</a><a href="week8.html">8주차 ▶</a>
+</nav>
+<header>
+  <h1>7주차 — 라우팅 기초와 정적 라우팅</h1>
+  <p>목표: 라우팅 테이블을 읽고, 정적 경로와 기본 경로로 여러 라우터를 잇는다.</p>
+</header>
+<main>
+
+<h2 id="day1">Day 1 — 라우터는 어떻게 길을 아는가</h2>
+<h3>개념 1. 라우팅 테이블</h3>
+<p>라우터는 패킷의 목적지 IP를 <b>라우팅 테이블</b>과 대조해, 가장 구체적인(프리픽스가 긴) 항목의 넥스트 홉으로 넘깁니다. 테이블에 없으면? <b>버립니다.</b> 이것이 라우팅의 전부입니다. 경로를 채우는 방법이 세 가지:</p>
+<table>
+<tr><th>출처</th><th>코드</th><th>설명</th></tr>
+<tr><td>직접 연결 (Connected)</td><td>C / L</td><td>인터페이스에 IP를 설정하면 자동 등록</td></tr>
+<tr><td>정적 (Static)</td><td>S</td><td>관리자가 직접 입력 — 이번 주</td></tr>
+<tr><td>동적 (Dynamic)</td><td>O(OSPF) 등</td><td>라우터끼리 프로토콜로 교환 — 다음 주</td></tr>
+</table>
+<pre>R1# show ip route
+C   192.168.1.0/24 is directly connected, GigabitEthernet0/0
+L   192.168.1.1/32 is directly connected, GigabitEthernet0/0
+S   192.168.3.0/24 [1/0] via 10.0.0.2</pre>
+<div class="tip"><b>★ 시험 포인트</b> — [1/0]에서 1=AD(Administrative Distance, 경로 출처 신뢰도), 0=메트릭. AD 암기: Connected 0, Static 1, OSPF 110. 같은 목적지면 AD 낮은 경로 승리. 그리고 <b>최장 프리픽스 일치(longest prefix match)</b>가 항상 최우선!</div>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>테이블에 10.0.0.0/8 과 10.1.1.0/24 가 둘 다 있을 때 10.1.1.5 행 패킷은 어디로?
+<details><summary>정답 보기</summary>10.1.1.0/24 경로로. 더 구체적인(긴) 프리픽스가 항상 우선입니다.</details></li>
+<li>목적지가 테이블에 없는 패킷은 어떻게 되나요?
+<details><summary>정답 보기</summary>폐기(drop)됩니다. 이를 막는 안전망이 기본 경로(0.0.0.0/0) — Day 3에서.</details></li>
+</ol>
+
+<h2 id="day2">Day 2 — 정적 라우팅: 직접 길 알려주기</h2>
+<h3>개념. ip route 명령</h3>
+<pre>ip route [목적지 네트워크] [마스크] [넥스트 홉 IP]
+예: R1(config)# ip route 192.168.3.0 255.255.255.0 10.0.0.2
+   "192.168.3.0/24 으로 가려면 10.0.0.2(이웃 라우터)에게 넘겨라"</pre>
+<p>핵심 원칙: <b>통신은 왕복이다.</b> R1에 가는 길을 넣었으면, 반대편 라우터에도 돌아오는 길을 넣어야 ping이 성공합니다. 편도 설정은 시험·실무 공통 함정 1호.</p>
+<div class="labtitle">LAB 21 — 라우터 2대 정적 라우팅 (50분)</div>
+<pre>PC0 ─ SW ─ [g0/0]R1[g0/1] ══ [g0/1]R2[g0/0] ─ SW ─ PC1
+192.168.1.10/24   .1     10.0.0.1/30  10.0.0.2   .1    192.168.2.10/24
+                          (라우터 간 /30 링크!)</pre>
+<ol class="steps">
+<li>배치: 2911 라우터 2대, 스위치 2대, PC 2대. 라우터끼리는 교차 케이블</li>
+<li>R1: g0/0=192.168.1.1/24, g0/1=10.0.0.1 255.255.255.252 (+ no shut) / R2: g0/0=192.168.2.1/24, g0/1=10.0.0.2 255.255.255.252</li>
+<li>PC0 GW=192.168.1.1, PC1 GW=192.168.2.1</li>
+<li>이 상태에서 PC0→PC1 ping → <b>실패</b>. R1에서 show ip route로 192.168.2.0이 없는 것 확인 (원인 파악!)</li>
+<li>정적 경로 추가:
+<pre>R1(config)# ip route 192.168.2.0 255.255.255.0 10.0.0.2
+R2(config)# ip route 192.168.1.0 255.255.255.0 10.0.0.1   ← 돌아오는 길!</pre></li>
+<li>PC0→PC1 ping 성공 + tracert로 경로(192.168.1.1 → 10.0.0.2 → PC1) 확인</li>
+<li>show ip route에서 S 코드 확인, copy run start, <b>week7.pkt</b> 저장</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>5단계에서 R1에만 경로를 넣고 ping하면 어떻게 되고 왜 그런가요?
+<details><summary>정답 보기</summary>실패. 요청은 PC1까지 가지만 PC1의 응답이 R2에서 192.168.1.0으로 가는 길을 몰라 폐기됩니다. 왕복 경로 둘 다 필요.</details></li>
+<li>라우터 간 링크에 /30을 쓴 이유는?
+<details><summary>정답 보기</summary>필요한 주소가 2개(양쪽 라우터)뿐이라 /30(호스트 2개)이 낭비가 없습니다.</details></li>
+</ol>
+
+<h2 id="day3">Day 3 — 기본 경로: 모르면 이리로</h2>
+<h3>개념. Default Route (0.0.0.0/0)</h3>
+<p>인터넷에는 수십만 개 네트워크가 있는데 전부 정적으로 넣을 순 없습니다. <b>기본 경로</b>는 "테이블에 없는 목적지는 전부 이쪽으로"라는 만능 경로로, 모든 주소와 매치되는 0.0.0.0/0을 씁니다 (최장 프리픽스 일치에서 항상 꼴찌 = 최후의 보루).</p>
+<pre>R1(config)# ip route 0.0.0.0 0.0.0.0 10.0.0.2
+R1# show ip route
+S*  0.0.0.0/0 [1/0] via 10.0.0.2      ← *는 기본 후보 표시
+Gateway of last resort is 10.0.0.2 to network 0.0.0.0</pre>
+<p>전형적 용도: 지사 라우터(경로 몰라도 됨, 전부 본사로) → 기본 경로 하나. 본사는 지사 네트워크별 정적/동적 경로.</p>
+<div class="labtitle">LAB 22 — 지사-본사 구조 (40분)</div>
+<ol class="steps">
+<li>week7.pkt에서 R2 뒤에 서버(192.168.100.10/24) 네트워크 추가한다고 가정 — 실제로는 R2에 루프백으로 흉내:
+<pre>R2(config)# interface loopback 0
+R2(config-if)# ip address 192.168.100.1 255.255.255.0</pre>
+(루프백 = 라우터 안의 가상 인터페이스. 테스트용으로 최고)</li>
+<li>R1의 개별 정적 경로(192.168.2.0)를 지우고 기본 경로로 교체:
+<pre>R1(config)# no ip route 192.168.2.0 255.255.255.0 10.0.0.2
+R1(config)# ip route 0.0.0.0 0.0.0.0 10.0.0.2</pre></li>
+<li>PC0에서 ping 192.168.2.10, ping 192.168.100.1 — <b>둘 다 성공</b> (경로 하나로 어디든!)</li>
+<li>R2에는 여전히 192.168.1.0 정적 경로가 필요함을 확인 (왕복 원칙)</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>0.0.0.0/0 이 '모든 주소와 매치'되는 이유는?
+<details><summary>정답 보기</summary>프리픽스 길이가 0 = 비교할 네트워크부가 없음 = 어떤 IP든 조건을 만족. 단, 더 긴 프리픽스가 있으면 그쪽이 우선이므로 '최후의 보루'로 동작.</details></li>
+<li>가정용 공유기에도 기본 경로가 있을까요?
+<details><summary>정답 보기</summary>네. 공유기는 ISP 방향으로 기본 경로 하나만 가지고, 인터넷의 모든 목적지를 ISP에 맡깁니다.</details></li>
+</ol>
+
+<h2 id="day4">Day 4 — Floating Static과 경로 이중화</h2>
+<h3>개념. AD를 이용한 백업 경로</h3>
+<p>주 경로가 죽었을 때만 살아나는 백업 경로를 <b>Floating Static</b>이라 합니다. 원리: 정적 경로의 AD(기본 1)를 주 경로보다 크게 지정하면, 평소엔 테이블에 안 올라오다가 주 경로 소멸 시 등장합니다.</p>
+<pre>R1(config)# ip route 192.168.2.0 255.255.255.0 10.0.0.2        ← 주 (AD 1)
+R1(config)# ip route 192.168.2.0 255.255.255.0 10.0.1.2 50     ← 백업 (AD 50)</pre>
+<div class="labtitle">LAB 23 — 백업 경로 실험 (40분)</div>
+<ol class="steps">
+<li>R1↔R2 사이에 <b>두 번째 링크</b> 추가 (g0/2끼리, 10.0.1.0/30)</li>
+<li>위 개념대로 주 경로 + AD 50 백업 경로 설정 (R2에도 대칭으로)</li>
+<li>show ip route → 주 경로만 보이는 것 확인</li>
+<li>PC0→PC1 ping을 -t 옵션 없이 반복하며, 주 링크 케이블 삭제 → 몇 초 내 백업 경로가 테이블에 올라오고 통신 재개되는 것 확인 (show ip route 재확인)</li>
+<li>케이블 복구 → 주 경로가 다시 우선되는 것 확인</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>Floating Static의 AD를 왜 1보다 크게 주나요?
+<details><summary>정답 보기</summary>같은 목적지의 경로 중 AD가 낮은 것만 테이블에 오릅니다. 백업을 더 크게 줘야 평소엔 숨고, 주 경로가 죽으면 등장합니다.</details></li>
+<li>AD 순서: Connected / Static / OSPF ?
+<details><summary>정답 보기</summary>0 / 1 / 110. (EIGRP 90, 참고)</details></li>
+</ol>
+
+<h2 id="day5">Day 5 — 트러블슈팅 3종 세트</h2>
+<h3>개념. ping · traceroute · show ip route</h3>
+<table>
+<tr><th>도구</th><th>용도</th><th>읽는 법</th></tr>
+<tr><td>ping</td><td>왕복 도달성</td><td>성공/실패, 응답 시간. 라우터에서: ping [IP]</td></tr>
+<tr><td>traceroute (PC: tracert)</td><td>경유 라우터 추적</td><td>어느 홉에서 멈추는지 = 문제 구간</td></tr>
+<tr><td>show ip route</td><td>라우터의 지도 확인</td><td>목적지 경로가 있는가, 넥스트 홉이 맞는가</td></tr>
+</table>
+<h3>표준 진단 절차 (시험 시뮬레이션 문제의 공식)</h3>
+<ol>
+<li>PC에서 자기 게이트웨이 ping — 안 되면 LAN 문제 (IP/VLAN/케이블)</li>
+<li>게이트웨이에서 목적지 방향 다음 라우터 ping — 안 되면 링크 문제</li>
+<li>각 라우터에서 show ip route — 가는 길·오는 길 둘 다 있는가</li>
+<li>tracert로 멈추는 지점 확인 → 그 라우터의 테이블 집중 점검</li>
+</ol>
+<div class="labtitle">LAB 24 — 고장 네트워크 수리 (40분)</div>
+<ol class="steps">
+<li>week7.pkt 사본에서 <b>스스로 고장 3개</b>를 만든다: ① R2의 정적 경로 삭제 ② R1 g0/1 shutdown ③ PC1의 GW를 틀리게 변경</li>
+<li>(가능하면 하루 뒤에) 위 진단 절차만으로 세 고장을 모두 찾아 수리</li>
+<li>각 고장이 ping/tracert에서 어떤 증상으로 나타났는지 한 줄씩 기록 — 이 기록이 시험 직전 최고의 복습 자료가 됩니다</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>PC에서 게이트웨이 ping은 되는데 원격 네트워크 ping이 안 됩니다. 다음 확인은?
+<details><summary>정답 보기</summary>라우터의 라우팅 테이블(show ip route) — 목적지 경로 유무, 그리고 반대편 라우터의 돌아오는 경로 유무.</details></li>
+<li>tracert가 특정 홉에서 * * * 로 멈추면 무엇을 의미하나요?
+<details><summary>정답 보기</summary>그 홉 다음 구간에 문제(경로 없음, 링크 다운, 차단)가 있을 가능성. 해당 라우터부터 점검합니다.</details></li>
+</ol>
+
+<h2 id="weekend">주말 — 종합 미션</h2>
+<h3>미션: 3-라우터 삼각 네트워크 (2시간)</h3>
+<pre>        R1 ──10.0.12.0/30── R2
+         ╲                 ╱
+      10.0.13.0/30   10.0.23.0/30
+           ╲             ╱
+                R3
+LAN: R1=192.168.1.0/24, R2=192.168.2.0/24, R3=192.168.3.0/24 (각 PC 1대)</pre>
+<ul>
+<li>모든 LAN 간 통신이 되도록 정적 경로 설계 (각 라우터에 2개씩, 총 6개)</li>
+<li>R1→R2 LAN 경로에 R3 경유 Floating Static(AD 50) 추가 → R1-R2 직통 링크 절단 시 R3 우회로 통신 유지 확인</li>
+<li>검증: 전 PC 상호 ping, tracert로 평시/장애시 경로 비교, show ip route 3대 캡처</li>
+</ul>
+<details><summary>경로 설계 답안 보기</summary>R1: ip route 192.168.2.0 → 10.0.12.2 / ip route 192.168.3.0 → 10.0.13.3. R2: 192.168.1.0 → 10.0.12.1 / 192.168.3.0 → 10.0.23.3. R3: 192.168.1.0 → 10.0.13.1 / 192.168.2.0 → 10.0.23.2. 백업 예: R1에서 ip route 192.168.2.0 255.255.255.0 10.0.13.3 50 (R3가 R2 경로를 알아야 동작 — 이미 위에서 충족).</details>
+<h3>다음 주 예고 — 8주차</h3>
+<p>라우터가 6개, 60개가 되면 정적 경로는 지옥입니다. 라우터끼리 경로를 자동 교환하는 OSPF를 배웁니다 — CCNA 라우팅 파트의 메인 이벤트.</p>
+
+</main>
+<a class="top" href="#top0" title="맨 위로">↑</a>
+<footer>CCNA 실습 통합 교재 · 7주차 · <a href="index.html">홈</a> · <a href="week6.html">◀ 6주차</a> · <a href="week8.html">8주차 ▶</a></footer>
+</body>
+</html>

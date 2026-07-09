@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>9주차 — IP 서비스와 IPv6 | CCNA 학습</title>
+<style>
+:root{--navy:#1f4e79;--blue:#2e75b6;--bg:#fafbfc;--txt:#24292f;--line:#d8dee4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;line-height:1.75}
+nav{position:sticky;top:0;background:var(--navy);z-index:10;padding:0 8px;overflow-x:auto;white-space:nowrap}
+nav a{display:inline-block;color:#cfe2f3;text-decoration:none;padding:10px 12px;font-size:.88em}
+nav a:hover{color:#fff;background:rgba(255,255,255,.1)}
+header{background:var(--navy);color:#fff;padding:30px 20px;text-align:center}
+header h1{margin:0 0 6px;font-size:1.5em}
+header p{margin:0;opacity:.85;font-size:.92em}
+main{max-width:780px;margin:0 auto;padding:20px 16px 60px}
+h2{color:var(--navy);font-size:1.4em;margin-top:52px;padding-top:14px;border-top:3px solid var(--navy)}
+h3{color:var(--blue);border-bottom:2px solid var(--blue);padding-bottom:5px;margin-top:34px}
+h4{margin-top:26px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}
+th{background:#d5e8f0}
+tr:nth-child(even) td{background:#f3f7fa}
+pre{background:#f2f2f2;border:1px solid #e1e4e8;border-radius:6px;padding:12px 14px;overflow-x:auto;font-size:.86em;line-height:1.5}
+code{font-family:Consolas,'D2Coding',monospace}
+.tip,.note,.warn,.lab-goal{padding:12px 14px;margin:16px 0;border-radius:0 6px 6px 0}
+.tip{background:#fff2cc;border-left:4px solid #e6b800}
+.note{background:#e2efda;border-left:4px solid #6aa84f}
+.warn{background:#fce4ec;border-left:4px solid #e06666}
+.labtitle{background:var(--navy);color:#fff;padding:10px 16px;border-radius:6px;font-weight:bold;font-size:1.08em;margin-top:36px}
+.lab-goal{background:#e8f0f8;border-left:4px solid var(--blue)}
+ol.steps>li{margin-bottom:12px}
+ul li{margin-bottom:6px}
+details{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:bold;color:var(--blue)}
+details[open]{border-color:var(--blue)}
+a{color:var(--blue)}
+footer{text-align:center;color:#999;font-size:.85em;padding:24px}
+.top{position:fixed;right:14px;bottom:14px;background:var(--blue);color:#fff;text-decoration:none;padding:9px 13px;border-radius:50%;font-size:1em;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+@media(max-width:600px){table{font-size:.83em}th,td{padding:6px 7px}}
+</style>
+</head>
+<body id="top0">
+<nav>
+  <a href="index.html">🏠 홈</a><a href="week8.html">◀ 8주차</a><a href="#day1">Day 1</a><a href="#day2">Day 2</a><a href="#day3">Day 3</a><a href="#day4">Day 4</a><a href="#day5">Day 5</a><a href="#weekend">주말 미션</a><a href="week10.html">10주차 ▶</a>
+</nav>
+<header>
+  <h1>9주차 — IP 서비스(NAT·DHCP·NTP)와 IPv6</h1>
+  <p>목표: 사설 IP로 인터넷에 나가는 원리(NAT/PAT)를 구현하고, IPv6 주소를 읽고 설정한다.</p>
+</header>
+<main>
+
+<h2 id="day1">Day 1 — NAT: 사설 IP의 인터넷 여권</h2>
+<h3>개념 1. 왜 NAT인가</h3>
+<p>사설 IP(192.168.x.x 등)는 인터넷에서 라우팅되지 않습니다. <b>NAT(Network Address Translation)</b>는 경계 라우터가 패킷의 출발지 IP를 사설→공인으로 바꿔치기해 인터넷에 내보내고, 응답이 오면 다시 사설로 되돌립니다.</p>
+<table>
+<tr><th>용어</th><th>의미</th></tr>
+<tr><td>Inside Local</td><td>내부 장치의 사설 주소 (192.168.1.10)</td></tr>
+<tr><td>Inside Global</td><td>그 장치가 외부에 보일 때의 공인 주소 (203.0.113.5)</td></tr>
+<tr><td>Outside</td><td>외부(인터넷)의 주소들</td></tr>
+</table>
+<h3>개념 2. NAT 세 종류</h3>
+<ul>
+<li><b>Static NAT:</b> 사설:공인 = 1:1 고정 — 내부 서버를 외부에 공개할 때</li>
+<li><b>Dynamic NAT:</b> 공인 주소 풀에서 그때그때 할당</li>
+<li><b>PAT (NAT Overload):</b> <b>공인 IP 1개를 포트 번호로 구분해 수백 대가 공유</b> — 집 공유기·회사 대부분이 이것. CCNA 최중요</li>
+</ul>
+<div class="tip"><b>★ 시험 포인트</b> — PAT는 (사설IP:포트) ↔ (공인IP:포트) 매핑 테이블로 동작. inside/outside 인터페이스 지정을 빼먹으면 아무 일도 안 일어난다.</div>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>공인 IP가 1개뿐인데 PC 200대가 동시에 인터넷을 씁니다. 어떤 NAT이며 어떻게 구분하나요?
+<details><summary>정답 보기</summary>PAT(오버로드). 각 세션을 출발지 포트 번호로 구분해 하나의 공인 IP에 다중화합니다.</details></li>
+<li>내부 웹서버를 외부에 공개하려면 어떤 NAT?
+<details><summary>정답 보기</summary>Static NAT — 고정된 1:1 매핑이 있어야 외부에서 항상 같은 주소로 접근 가능.</details></li>
+</ol>
+
+<h2 id="day2">Day 2 — LAB: PAT 구현</h2>
+<div class="labtitle">LAB 29 — 사무실에서 인터넷 나가기 (60분)</div>
+<pre>PC들(192.168.1.x/24) ─ SW ─ [g0/0]R1[g0/1: 203.0.113.1/30] ══ [ISP라우터] ─ 웹서버(공인 8.8.8.8)</pre>
+<ol class="steps">
+<li>배치: 내부(스위치+PC 2대, 192.168.1.10~11/24, GW .1) — R1 — ISP 라우터 — 서버(8.8.8.8/24로 설정, GW는 ISP 쪽)</li>
+<li>R1: g0/0=192.168.1.1/24, g0/1=203.0.113.1/30. ISP: g0/0=203.0.113.2/30, g0/1=8.8.8.1/24</li>
+<li>R1에 기본 경로: ip route 0.0.0.0 0.0.0.0 203.0.113.2. <b>ISP에는 192.168.1.0 경로를 일부러 안 넣는다</b> (인터넷은 사설 경로를 모르니까) → 이 상태에서 PC→8.8.8.8 ping 실패 확인</li>
+<li>R1에 PAT 설정:
+<pre>R1(config)# access-list 1 permit 192.168.1.0 0.0.0.255   ← 변환 대상 정의
+R1(config)# ip nat inside source list 1 interface g0/1 overload
+R1(config)# interface g0/0
+R1(config-if)# ip nat inside
+R1(config)# interface g0/1
+R1(config-if)# ip nat outside</pre></li>
+<li>PC0에서 ping 8.8.8.8 성공! → R1에서 <b>show ip nat translations</b> → (192.168.1.10:포트) ↔ (203.0.113.1:포트) 매핑 확인</li>
+<li>PC 2대가 동시에 ping → 포트 번호로 구분되는 것 확인. <b>week9.pkt</b> 저장</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>3단계에서 NAT 없이 ping이 실패한 정확한 이유는? (요청은 도착했을 수도!)
+<details><summary>정답 보기</summary>요청은 기본 경로로 8.8.8.8까지 갈 수 있지만, 응답의 목적지가 192.168.1.10(사설)이라 ISP/서버가 돌아오는 길을 모릅니다. NAT는 출발지를 공인 IP로 바꿔 응답이 R1로 돌아오게 만듭니다.</details></li>
+<li>show ip nat translations가 비어 있습니다. 점검 3가지는?
+<details><summary>정답 보기</summary>① inside/outside 인터페이스 지정 여부 ② access-list가 내부 대역을 permit하는지 ③ 트래픽을 실제로 발생시켰는지 (변환은 트래픽이 있어야 생성).</details></li>
+</ol>
+
+<h2 id="day3">Day 3 — 라우터의 부가 서비스: DHCP·NTP·기타</h2>
+<h3>개념 1. 라우터를 DHCP 서버로</h3>
+<pre>R1(config)# ip dhcp excluded-address 192.168.1.1 192.168.1.9   ← 제외(GW·서버용)
+R1(config)# ip dhcp pool LAN1
+R1(dhcp-config)# network 192.168.1.0 255.255.255.0
+R1(dhcp-config)# default-router 192.168.1.1
+R1(dhcp-config)# dns-server 8.8.8.8
+R1# show ip dhcp binding                                        ← 할당 현황</pre>
+<p>DHCP 서버가 다른 네트워크에 있으면? 브로드캐스트(Discover)는 라우터를 못 넘습니다. 클라이언트 쪽 게이트웨이 인터페이스에 <code>ip helper-address [서버IP]</code>를 넣으면 라우터가 유니캐스트로 중계합니다(DHCP Relay).</p>
+<h3>개념 2. NTP — 시계 맞추기</h3>
+<p>로그 분석·인증서·트러블슈팅 모두 정확한 시간이 전제입니다. <code>ntp server [IP]</code> 한 줄로 동기화, show ntp status로 확인. 계층 구조는 stratum(낮을수록 원본에 가까움).</p>
+<h3>개념 3. 알아두면 나오는 것들</h3>
+<table>
+<tr><th>서비스</th><th>한 줄 요약</th></tr>
+<tr><td>syslog</td><td>장비 로그를 중앙 서버로: logging [서버IP]. 심각도 0(emergency)~7(debug)</td></tr>
+<tr><td>CDP / LLDP</td><td>이웃 장비 발견(show cdp neighbors). CDP는 Cisco 전용, LLDP는 표준</td></tr>
+<tr><td>SNMP</td><td>모니터링 프로토콜(UDP 161). v3만 암호화 지원</td></tr>
+</table>
+<div class="labtitle">LAB 30 — 라우터 DHCP + helper (40분)</div>
+<ol class="steps">
+<li>week9.pkt에서 PC들을 DHCP 모드로 전환 → 실패(서버 없음) 확인</li>
+<li>R1에 위 개념대로 DHCP 풀 구성 → PC들이 192.168.1.10부터 받는 것 확인 (excluded 덕에 .1~.9 회피)</li>
+<li>show ip dhcp binding으로 할당 목록 확인</li>
+<li>도전: 새 LAN(192.168.2.0/24)을 R1의 다른 포트에 추가하고, 같은 R1의 풀로 받게 하기 — 풀 하나 더 만들면 끝 (helper는 서버가 원격일 때 필요)</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>ip helper-address는 어디에(어느 장비, 어느 인터페이스) 설정하나요?
+<details><summary>정답 보기</summary>DHCP 클라이언트가 있는 네트워크의 게이트웨이 라우터, 그 클라이언트를 향한 인터페이스에 설정합니다.</details></li>
+<li>excluded-address의 용도는?
+<details><summary>정답 보기</summary>게이트웨이·서버·프린터 등 고정 IP 장비의 주소가 DHCP로 배포되지 않게 제외합니다.</details></li>
+</ol>
+
+<h2 id="day4">Day 4 — IPv6: 주소를 읽는 법</h2>
+<h3>개념 1. 구조와 축약</h3>
+<p>IPv6는 128비트, 16진수 4자리(헥스텟) 8개를 콜론으로 구분합니다. 축약 규칙 2가지: ① 각 헥스텟의 앞자리 0 생략 ② 연속된 0 헥스텟은 <b>::</b>로 한 번만 축약.</p>
+<pre>2001:0db8:0000:0000:0000:ff00:0042:8329
+→ 2001:db8::ff00:42:8329     (규칙 ①+②)</pre>
+<h3>개념 2. 주소 종류 (시험 최다 출제)</h3>
+<table>
+<tr><th>종류</th><th>프리픽스</th><th>설명</th></tr>
+<tr><td>Global Unicast</td><td>2000::/3</td><td>공인 IP에 해당 (2 또는 3으로 시작)</td></tr>
+<tr><td>Link-Local</td><td>FE80::/10</td><td>링크 안에서만 유효. <b>모든 IPv6 인터페이스에 자동 생성</b></td></tr>
+<tr><td>Unique Local</td><td>FC00::/7</td><td>사설 IP에 해당 (FD로 시작)</td></tr>
+<tr><td>Multicast</td><td>FF00::/8</td><td>FF02::1=전 노드, FF02::2=전 라우터</td></tr>
+</table>
+<p>IPv6엔 <b>브로드캐스트가 없습니다</b>(멀티캐스트로 대체). ARP도 없고 NDP(Neighbor Discovery, ICMPv6)가 그 역할을 합니다.</p>
+<h3>개념 3. 자동 주소 설정</h3>
+<ul>
+<li><b>SLAAC:</b> 라우터가 광고(RA)한 프리픽스 + 스스로 만든 인터페이스 ID로 주소 자동 생성 — 서버 불필요!</li>
+<li><b>DHCPv6:</b> IPv4처럼 서버가 할당 (stateful)</li>
+<li>인터페이스 ID는 EUI-64(MAC 기반) 또는 무작위 생성</li>
+</ul>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>FE80으로 시작하는 주소의 종류와 특징은?
+<details><summary>정답 보기</summary>Link-Local. 라우터를 넘지 못하고 같은 링크에서만 유효하며, IPv6가 켜진 모든 인터페이스에 자동 생성됩니다. OSPFv3 네이버 등 프로토콜 통신에 사용.</details></li>
+<li>2001:0db8:0000:0000:00a0:0000:0000:0001 을 최대한 축약하면?
+<details><summary>정답 보기</summary>2001:db8::a0:0:0:1 또는 2001:db8:0:0:a0::1 — ::는 한 번만 쓸 수 있으므로 더 긴 0 구간(뒤쪽 2개 vs 앞쪽 2개, 같으면 앞쪽)에 씁니다. 표준 표기(RFC 5952)는 2001:db8::a0:0:0:1.</details></li>
+</ol>
+
+<h2 id="day5">Day 5 — LAB: IPv6 네트워크 구축</h2>
+<div class="labtitle">LAB 31 — 듀얼스택 라우팅 (60분)</div>
+<pre>PC0 ─ SW ─ [g0/0]R1[g0/1] ══ [g0/1]R2[g0/0] ─ SW ─ PC1
+2001:db8:1::/64        2001:db8:12::/64      2001:db8:2::/64</pre>
+<ol class="steps">
+<li>7주차 LAB 21 구성 재활용 (IPv4는 그대로 두고 IPv6를 얹는다 = 듀얼스택)</li>
+<li>R1 설정:
+<pre>R1(config)# ipv6 unicast-routing            ← IPv6 라우팅 켜기 (필수!)
+R1(config)# interface g0/0
+R1(config-if)# ipv6 address 2001:db8:1::1/64
+R1(config-if)# interface g0/1
+R1(config-if)# ipv6 address 2001:db8:12::1/64</pre>
+R2도 대칭으로 (LAN=2001:db8:2::1/64, 링크=2001:db8:12::2/64)</li>
+<li>PC는 IPv6 Configuration에서 <b>Automatic</b> 선택 → SLAAC로 주소를 받는 것 확인! (라우터 RA 덕분) — IPv6 Gateway도 자동(라우터의 link-local)</li>
+<li>정적 경로 추가:
+<pre>R1(config)# ipv6 route 2001:db8:2::/64 2001:db8:12::2
+R2(config)# ipv6 route 2001:db8:1::/64 2001:db8:12::1</pre></li>
+<li>PC0에서 ping [PC1의 IPv6 주소] 성공 → show ipv6 interface brief, show ipv6 route로 확인</li>
+<li>PC에서 ipconfig /all → link-local(FE80...)과 global 주소가 둘 다 있는 것 확인. <b>week9-v6.pkt</b> 저장</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>IPv6 라우팅이 안 될 때 IPv4의 no shutdown급으로 자주 잊는 명령은?
+<details><summary>정답 보기</summary>ipv6 unicast-routing (전역 설정). 이게 없으면 라우터가 IPv6를 포워딩하지 않고 RA도 안 보냅니다.</details></li>
+<li>SLAAC가 DHCP와 다른 점은?
+<details><summary>정답 보기</summary>서버 없이 라우터의 RA(프리픽스 광고)만으로 호스트가 스스로 주소를 만듭니다. 할당 기록이 남지 않는 stateless 방식.</details></li>
+<li>하나의 인터페이스에 IPv6 주소가 2개 이상인 것은 정상인가요?
+<details><summary>정답 보기</summary>정상. 최소 link-local 1개 + global 1개를 가지며, 여러 global도 가능합니다.</details></li>
+</ol>
+
+<h2 id="weekend">주말 — 종합 미션</h2>
+<h3>미션: 인터넷 연결 사무실 완성판 (2~3시간)</h3>
+<ul>
+<li>내부: VLAN 10/20 + L3 스위치(6주차) 또는 라우터, PC들은 R1의 DHCP로 주소 수령</li>
+<li>경계: R1에서 PAT로 인터넷(ISP 라우터 + 공인 서버 8.8.8.8) 접속</li>
+<li>R1: 기본 경로 + DHCP 풀 2개(VLAN별) + PAT + (도전) IPv6 듀얼스택 LAN 하나</li>
+<li>검증: show ip nat translations / show ip dhcp binding / 내부 PC에서 8.8.8.8 ping / tracert</li>
+</ul>
+<h3>다음 주 예고 — 10주차</h3>
+<p>보안 주간입니다. 장비 접근 보안(SSH), 포트 보안, ACL로 트래픽 필터링, 무선 보안까지 — 시험 비중도 크고 실무에선 더 큰 파트입니다.</p>
+
+</main>
+<a class="top" href="#top0" title="맨 위로">↑</a>
+<footer>CCNA 실습 통합 교재 · 9주차 · <a href="index.html">홈</a> · <a href="week8.html">◀ 8주차</a> · <a href="week10.html">10주차 ▶</a></footer>
+</body>
+</html>

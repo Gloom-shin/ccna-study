@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5주차 — STP와 EtherChannel | CCNA 학습</title>
+<style>
+:root{--navy:#1f4e79;--blue:#2e75b6;--bg:#fafbfc;--txt:#24292f;--line:#d8dee4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;line-height:1.75}
+nav{position:sticky;top:0;background:var(--navy);z-index:10;padding:0 8px;overflow-x:auto;white-space:nowrap}
+nav a{display:inline-block;color:#cfe2f3;text-decoration:none;padding:10px 12px;font-size:.88em}
+nav a:hover{color:#fff;background:rgba(255,255,255,.1)}
+header{background:var(--navy);color:#fff;padding:30px 20px;text-align:center}
+header h1{margin:0 0 6px;font-size:1.5em}
+header p{margin:0;opacity:.85;font-size:.92em}
+main{max-width:780px;margin:0 auto;padding:20px 16px 60px}
+h2{color:var(--navy);font-size:1.4em;margin-top:52px;padding-top:14px;border-top:3px solid var(--navy)}
+h3{color:var(--blue);border-bottom:2px solid var(--blue);padding-bottom:5px;margin-top:34px}
+h4{margin-top:26px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}
+th{background:#d5e8f0}
+tr:nth-child(even) td{background:#f3f7fa}
+pre{background:#f2f2f2;border:1px solid #e1e4e8;border-radius:6px;padding:12px 14px;overflow-x:auto;font-size:.86em;line-height:1.5}
+code{font-family:Consolas,'D2Coding',monospace}
+.tip,.note,.warn,.lab-goal{padding:12px 14px;margin:16px 0;border-radius:0 6px 6px 0}
+.tip{background:#fff2cc;border-left:4px solid #e6b800}
+.note{background:#e2efda;border-left:4px solid #6aa84f}
+.warn{background:#fce4ec;border-left:4px solid #e06666}
+.labtitle{background:var(--navy);color:#fff;padding:10px 16px;border-radius:6px;font-weight:bold;font-size:1.08em;margin-top:36px}
+.lab-goal{background:#e8f0f8;border-left:4px solid var(--blue)}
+ol.steps>li{margin-bottom:12px}
+ul li{margin-bottom:6px}
+details{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:bold;color:var(--blue)}
+details[open]{border-color:var(--blue)}
+a{color:var(--blue)}
+footer{text-align:center;color:#999;font-size:.85em;padding:24px}
+.top{position:fixed;right:14px;bottom:14px;background:var(--blue);color:#fff;text-decoration:none;padding:9px 13px;border-radius:50%;font-size:1em;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+@media(max-width:600px){table{font-size:.83em}th,td{padding:6px 7px}}
+</style>
+</head>
+<body id="top0">
+<nav>
+  <a href="index.html">🏠 홈</a><a href="week4.html">◀ 4주차</a><a href="#day1">Day 1</a><a href="#day2">Day 2</a><a href="#day3">Day 3</a><a href="#day4">Day 4</a><a href="#day5">Day 5</a><a href="#weekend">주말 미션</a><a href="week6.html">6주차 ▶</a>
+</nav>
+<header>
+  <h1>5주차 — STP와 EtherChannel: 이중화의 기술</h1>
+  <p>목표: 루프가 왜 치명적인지 직접 보고, STP의 동작 원리와 EtherChannel 설정을 익힌다.</p>
+</header>
+<main>
+
+<h2 id="day1">Day 1 — 루프: 이중화의 부작용</h2>
+<h3>개념 1. 왜 스위치를 이중으로 연결하나</h3>
+<p>케이블 하나, 스위치 하나가 죽으면 네트워크 전체가 멈춥니다. 그래서 실무에서는 스위치 사이를 여러 경로로 연결(이중화)합니다. 그런데 2계층에는 치명적인 문제가 있습니다 — <b>이더넷 프레임에는 TTL이 없습니다.</b> 경로가 고리(루프)를 이루면 브로드캐스트 프레임이 영원히 돌면서 복제됩니다.</p>
+<h3>개념 2. 루프가 일으키는 3대 재앙</h3>
+<ul>
+<li><b>브로드캐스트 폭풍:</b> ARP 하나가 무한 복제 → 대역폭과 CPU 잠식 → 네트워크 마비</li>
+<li><b>MAC 테이블 불안정:</b> 같은 MAC이 여러 포트에서 번갈아 학습돼 테이블이 요동</li>
+<li><b>중복 프레임:</b> 같은 프레임이 여러 번 도착</li>
+</ul>
+<p>해결책이 <b>STP(Spanning Tree Protocol, 802.1D)</b>: 루프를 이루는 포트 중 일부를 자동으로 차단(Blocking)해 논리적으로 트리 구조를 만들고, 링크 장애 시 차단을 풀어 우회합니다. "평소엔 잠가두고, 사고 나면 여는 비상구"입니다.</p>
+<div class="labtitle">LAB 16 — 루프 재앙 체험 (30분)</div>
+<div class="lab-goal"><b>실습 목표:</b> STP가 어떻게 루프를 막고 있는지, 포트 하나가 차단되는 것을 관찰한다.</div>
+<pre>   Switch0 ═══ Switch1
+      ╲         ╱
+       ╲       ╱
+       Switch2        ← 삼각형 = 루프!
+        │
+       PC0</pre>
+<ol class="steps">
+<li>2960 3대를 삼각형으로 연결(교차 케이블), PC 1대를 Switch2에 연결</li>
+<li>1~2분 기다린 후 각 링크의 불을 관찰 → 어딘가 한 포트가 <b>주황색</b>으로 남아 있음 = STP가 차단한 포트!</li>
+<li>각 스위치에서 <b>show spanning-tree</b> 실행 → 포트 상태(FWD/BLK)와 역할(Root/Desg/Altn) 확인</li>
+<li>차단 포트가 있는 링크의 <b>반대쪽(포워딩 중인) 케이블을 삭제</b> → 몇 초 후 차단 포트가 초록(포워딩)으로 바뀌며 통신 유지 → 이것이 자동 우회!</li>
+<li>케이블 복구 후 <b>week5.pkt</b> 저장</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>IP 패킷은 루프에 빠져도 언젠가 죽는데 이더넷 프레임은 왜 무한히 도나요?
+<details><summary>정답 보기</summary>IP 헤더에는 TTL이 있어 라우터를 지날 때마다 1씩 줄고 0이 되면 폐기되지만, 이더넷 프레임에는 TTL 같은 수명 필드가 없기 때문입니다.</details></li>
+<li>STP의 기본 아이디어를 한 문장으로?
+<details><summary>정답 보기</summary>루프가 생기는 경로의 일부 포트를 논리적으로 차단해 트리(루프 없는) 구조를 만들고, 장애 시 차단 포트를 열어 우회 경로를 제공한다.</details></li>
+</ol>
+
+<h2 id="day2">Day 2 — STP 동작 원리: 누가 루트인가</h2>
+<h3>개념 1. 루트 브리지 선출</h3>
+<p>STP의 모든 계산은 <b>루트 브리지</b>(트리의 뿌리)를 정하는 데서 시작합니다. 스위치들은 BPDU라는 메시지를 교환하며 <b>브리지 ID(우선순위 + MAC 주소)가 가장 작은</b> 스위치를 루트로 뽑습니다. 우선순위 기본값은 32768이라, 손대지 않으면 <b>MAC이 가장 낮은(보통 가장 오래된!) 스위치</b>가 루트가 됩니다 — 그래서 실무에선 반드시 우선순위를 수동 지정합니다.</p>
+<pre>Switch(config)# spanning-tree vlan 1 priority 4096     ← 낮을수록 루트
+또는
+Switch(config)# spanning-tree vlan 1 root primary</pre>
+<h3>개념 2. 포트 역할</h3>
+<table>
+<tr><th>역할</th><th>의미</th></tr>
+<tr><td>루트 포트 (Root)</td><td>각 비루트 스위치에서 루트로 가는 최단 경로 포트 (스위치당 1개)</td></tr>
+<tr><td>지정 포트 (Designated)</td><td>각 링크(세그먼트)에서 루트 방향 대표 포트. 루트 브리지의 모든 포트는 지정 포트</td></tr>
+<tr><td>대체 포트 (Alternate/Blocking)</td><td>차단된 포트 — 루프 방지 담당</td></tr>
+</table>
+<p>경로 비용: 링크 속도가 빠를수록 비용이 낮음 (기가비트=4, 100M=19 — 구형 기준). 루트까지의 비용 합이 가장 작은 포트가 루트 포트가 됩니다.</p>
+<div class="labtitle">LAB 17 — 루트 브리지 확인·변경 (30분)</div>
+<ol class="steps">
+<li>week5.pkt에서 각 스위치의 show spanning-tree 출력 중 "This bridge is the root" 문구로 현재 루트 찾기</li>
+<li>루트가 <b>아닌</b> 스위치 하나에 spanning-tree vlan 1 priority 4096 설정</li>
+<li>30초~1분 후 다시 show spanning-tree → 루트가 바뀌고, 차단 포트 위치도 바뀐 것 확인</li>
+<li>관찰 포인트: 루트 브리지에는 차단 포트가 절대 없다 (전부 Designated)</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>모든 스위치가 기본 우선순위(32768)라면 루트는 어떻게 정해지나요? 이것이 왜 문제가 될 수 있나요?
+<details><summary>정답 보기</summary>MAC 주소가 가장 낮은 스위치가 루트가 됩니다. 보통 가장 오래된 저성능 스위치가 낮은 MAC을 가져서, 트래픽의 중심이 낡은 장비가 되는 문제가 생깁니다. 코어 스위치에 낮은 우선순위를 수동 지정해야 합니다.</details></li>
+<li>브리지 ID의 구성 요소 두 가지는?
+<details><summary>정답 보기</summary>우선순위(기본 32768) + MAC 주소. 우선순위 비교가 먼저, 같으면 MAC 비교.</details></li>
+</ol>
+
+<h2 id="day3">Day 3 — STP 심화: 포트 상태, PortFast, 종류</h2>
+<h3>개념 1. 포트 상태 전이 (802.1D 기준)</h3>
+<pre>Blocking → Listening → Learning → Forwarding
+ (차단)     (15초)      (15초)      (전달)     = 최대 30초+ 지연</pre>
+<p>포트가 켜지고 실제 통신까지 30초 이상 걸리는 이유입니다. PC가 부팅 직후 DHCP를 못 받는 사고의 주범이기도 합니다.</p>
+<h3>개념 2. PortFast와 BPDU Guard</h3>
+<p><b>PortFast</b>: PC/서버용 액세스 포트는 루프 위험이 없으므로 Listening/Learning을 건너뛰고 즉시 Forwarding. <b>BPDU Guard</b>: PortFast 포트에 스위치가 잘못 꽂혀 BPDU가 들어오면 포트를 강제 차단(err-disabled) — PortFast와 세트로 씁니다.</p>
+<pre>Switch(config-if)# spanning-tree portfast
+Switch(config-if)# spanning-tree bpduguard enable</pre>
+<h3>개념 3. STP 종류</h3>
+<table>
+<tr><th>종류</th><th>특징</th></tr>
+<tr><td>STP (802.1D)</td><td>원조. 수렴 30~50초로 느림</td></tr>
+<tr><td>RSTP (802.1w)</td><td>빠른 수렴(수 초). 시험 출제 비중 높음</td></tr>
+<tr><td>PVST+ / Rapid PVST+</td><td>Cisco 방식 — VLAN마다 별도 STP 인스턴스 (Cisco 기본값은 Rapid PVST+)</td></tr>
+</table>
+<div class="tip"><b>★ 시험 포인트</b> — RSTP 포트 역할: Root/Designated/Alternate/Backup. RSTP에는 Blocking·Listening 대신 Discarding 상태. PortFast+BPDU Guard는 항상 세트로 기억.</div>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>PC 연결 포트에 PortFast를 켜는 이유와, 함께 켜야 하는 기능은?
+<details><summary>정답 보기</summary>30초 대기 없이 즉시 통신(부팅 직후 DHCP 등)을 위해. 실수로 스위치가 꽂히면 루프가 생길 수 있으므로 BPDU Guard를 함께 켜서 BPDU 수신 시 포트를 차단합니다.</details></li>
+<li>RSTP가 STP보다 좋은 점 한 가지는?
+<details><summary>정답 보기</summary>수렴 속도. 장애 시 수 초 내에 대체 경로로 전환됩니다 (STP는 30~50초).</details></li>
+</ol>
+
+<h2 id="day4">Day 4 — EtherChannel: 링크를 묶어 하나로</h2>
+<h3>개념</h3>
+<p>스위치 사이에 케이블 2~8개를 깔아도 STP가 하나만 남기고 차단해 버립니다. <b>EtherChannel</b>은 여러 물리 링크를 하나의 논리 링크로 묶어, STP가 '한 개의 링크'로 보게 만듭니다. 결과: 대역폭 합산 + 장애 시 무중단 + 차단 없음.</p>
+<table>
+<tr><th>협상 프로토콜</th><th>모드</th><th>비고</th></tr>
+<tr><td>LACP (표준 802.3ad)</td><td>active / passive</td><td>권장. active-active 또는 active-passive면 성립</td></tr>
+<tr><td>PAgP (Cisco 전용)</td><td>desirable / auto</td><td>구형</td></tr>
+<tr><td>정적 (협상 없음)</td><td>on</td><td>양쪽 다 on일 때만</td></tr>
+</table>
+<pre>Switch(config)# interface range g0/1 - 2
+Switch(config-if-range)# channel-group 1 mode active    ← LACP
+Switch(config-if-range)# exit
+Switch(config)# interface port-channel 1                ← 이후 설정은 여기에
+Switch(config-if)# switchport mode trunk
+Switch# show etherchannel summary</pre>
+<div class="warn"><b>⚠ 막혔을 때</b> — 묶이는 포트들은 속도/듀플렉스/VLAN 설정이 완전히 같아야 합니다. 하나라도 다르면 채널이 성립하지 않습니다(suspended).</div>
+<div class="labtitle">LAB 18 — LACP EtherChannel 구성 (40분)</div>
+<ol class="steps">
+<li>새 파일: 2960 2대를 케이블 <b>2개</b>(g0/1↔g0/1, g0/2↔g0/2)로 연결, 각 스위치에 PC 1대씩 (192.168.1.11, .12/24)</li>
+<li>먼저 show spanning-tree로 한 포트가 차단된 것 확인 (EtherChannel 전의 모습)</li>
+<li>양쪽 스위치에 channel-group 1 mode active 적용 (위 명령 참고)</li>
+<li>show etherchannel summary → <code>Po1(SU)</code> 로 표시되면 성공 (S=Layer2, U=in use)</li>
+<li>show spanning-tree → 이제 Po1 하나만 보이고 차단 포트가 사라진 것 확인</li>
+<li>케이블 하나를 삭제해도 PC 간 ping이 끊기지 않는 것 확인(장애 허용) → 복구 후 저장</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>한쪽이 LACP active, 반대쪽이 passive면 채널이 성립하나요? passive-passive는?
+<details><summary>정답 보기</summary>active-passive는 성립(active가 협상을 시작). passive-passive는 둘 다 기다리기만 해서 불성립.</details></li>
+<li>EtherChannel이 STP 차단 문제를 해결하는 원리는?
+<details><summary>정답 보기</summary>물리 링크 여러 개를 논리 링크 1개(Port-channel)로 묶어 STP가 루프로 인식하지 않게 하기 때문입니다. 트래픽은 내부적으로 링크들에 분산됩니다.</details></li>
+</ol>
+
+<h2 id="day5">Day 5 — 복습·통합: 스위칭 3주 흐름 잇기</h2>
+<p>새 개념 없이 4~5주차를 연결합니다. 아래 질문에 막힘없이 답할 수 있는지 스스로 점검하세요.</p>
+<ul>
+<li>VLAN을 나누면 브로드캐스트 도메인과 서브넷 설계가 어떻게 바뀌는가?</li>
+<li>트렁크와 EtherChannel을 함께 쓰면? (트렁크 설정을 Port-channel 인터페이스에!)</li>
+<li>이중화 토폴로지에서 루트 브리지는 어디에 두는 것이 좋은가? (트래픽 중심 = 코어/분배 스위치)</li>
+<li>PC 액세스 포트의 3종 세트: access vlan + portfast + bpduguard</li>
+</ul>
+<h4>✔ 확인 문제 (통합)</h4>
+<ol>
+<li>스위치 2대를 케이블 2개로 잇고 각각 트렁크로 설정했더니 한 링크가 차단됩니다. 두 링크를 모두 활용하려면?
+<details><summary>정답 보기</summary>두 포트를 EtherChannel(예: channel-group 1 mode active)로 묶고, port-channel 1 인터페이스에 trunk 설정을 합니다.</details></li>
+<li>VLAN 30을 새로 추가할 때 해야 할 일을 순서대로 (스위치 2대 + Router-on-a-Stick 환경).
+<details><summary>정답 보기</summary>① 두 스위치에 vlan 30 생성 ② 해당 포트를 access vlan 30으로 ③ 트렁크 허용 VLAN에 30 포함 확인 ④ 라우터에 서브인터페이스 g0/0.30 + dot1Q 30 + 게이트웨이 IP 추가 ⑤ PC IP/GW 설정.</details></li>
+</ol>
+
+<h2 id="weekend">주말 — 종합 미션</h2>
+<h3>미션: 이중화된 2층 네트워크 (2시간)</h3>
+<ul>
+<li>스위치 3대: 코어 1대(Core) + 액세스 2대(Floor1, Floor2). 코어↔각 액세스는 <b>케이블 2개씩 EtherChannel(LACP) + 트렁크</b></li>
+<li>VLAN 10/20 두 층에 분산, PC 4대</li>
+<li>Core가 STP 루트가 되도록 우선순위 설정</li>
+<li>모든 PC 액세스 포트에 PortFast + BPDU Guard</li>
+<li>검증: show etherchannel summary(SU), show spanning-tree(Core가 root), 같은 VLAN 간 ping, 케이블 1개 뽑아도 통신 유지</li>
+</ul>
+<h3>다음 주 예고 — 6주차</h3>
+<p>스위칭 파트 총정리 주간입니다. L3 스위치(SVI)를 소개하고, 4~5주차 전체를 묶는 대형 통합 실습과 중간 점검 문제 30제로 전반전을 마무리합니다.</p>
+
+</main>
+<a class="top" href="#top0" title="맨 위로">↑</a>
+<footer>CCNA 실습 통합 교재 · 5주차 · <a href="index.html">홈</a> · <a href="week4.html">◀ 4주차</a> · <a href="week6.html">6주차 ▶</a></footer>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>11주차 — 자동화·SDN·AI | CCNA 학습</title>
+<style>
+:root{--navy:#1f4e79;--blue:#2e75b6;--bg:#fafbfc;--txt:#24292f;--line:#d8dee4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;line-height:1.75}
+nav{position:sticky;top:0;background:var(--navy);z-index:10;padding:0 8px;overflow-x:auto;white-space:nowrap}
+nav a{display:inline-block;color:#cfe2f3;text-decoration:none;padding:10px 12px;font-size:.88em}
+nav a:hover{color:#fff;background:rgba(255,255,255,.1)}
+header{background:var(--navy);color:#fff;padding:30px 20px;text-align:center}
+header h1{margin:0 0 6px;font-size:1.5em}
+header p{margin:0;opacity:.85;font-size:.92em}
+main{max-width:780px;margin:0 auto;padding:20px 16px 60px}
+h2{color:var(--navy);font-size:1.4em;margin-top:52px;padding-top:14px;border-top:3px solid var(--navy)}
+h3{color:var(--blue);border-bottom:2px solid var(--blue);padding-bottom:5px;margin-top:34px}
+h4{margin-top:26px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}
+th{background:#d5e8f0}
+tr:nth-child(even) td{background:#f3f7fa}
+pre{background:#f2f2f2;border:1px solid #e1e4e8;border-radius:6px;padding:12px 14px;overflow-x:auto;font-size:.86em;line-height:1.5}
+code{font-family:Consolas,'D2Coding',monospace}
+.tip,.note,.warn,.lab-goal{padding:12px 14px;margin:16px 0;border-radius:0 6px 6px 0}
+.tip{background:#fff2cc;border-left:4px solid #e6b800}
+.note{background:#e2efda;border-left:4px solid #6aa84f}
+.warn{background:#fce4ec;border-left:4px solid #e06666}
+.labtitle{background:var(--navy);color:#fff;padding:10px 16px;border-radius:6px;font-weight:bold;font-size:1.08em;margin-top:36px}
+.lab-goal{background:#e8f0f8;border-left:4px solid var(--blue)}
+ol.steps>li{margin-bottom:12px}
+ul li{margin-bottom:6px}
+details{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:bold;color:var(--blue)}
+details[open]{border-color:var(--blue)}
+a{color:var(--blue)}
+footer{text-align:center;color:#999;font-size:.85em;padding:24px}
+.top{position:fixed;right:14px;bottom:14px;background:var(--blue);color:#fff;text-decoration:none;padding:9px 13px;border-radius:50%;font-size:1em;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+@media(max-width:600px){table{font-size:.83em}th,td{padding:6px 7px}}
+</style>
+</head>
+<body id="top0">
+<nav>
+  <a href="index.html">🏠 홈</a><a href="week10.html">◀ 10주차</a><a href="#day1">Day 1</a><a href="#day2">Day 2</a><a href="#day3">Day 3</a><a href="#day4">Day 4</a><a href="#day5">Day 5</a><a href="#weekend">주말 정리</a><a href="week12.html">12주차 ▶</a>
+</nav>
+<header>
+  <h1>11주차 — 자동화·SDN·REST API·AI</h1>
+  <p>2026 개정판 강화 토픽. 실습보다 개념·용어를 정확히. "정의를 물으면 즉답"이 목표.</p>
+</header>
+<main>
+
+<h2 id="day1">Day 1 — 3개의 평면과 SDN</h2>
+<h3>개념 1. 네트워크 장비의 3평면</h3>
+<table>
+<tr><th>평면</th><th>역할</th><th>예</th></tr>
+<tr><td>데이터 평면 (Data/Forwarding)</td><td>실제 패킷 전달</td><td>프레임 스위칭, 라우팅 테이블 조회 후 포워딩, ACL 적용</td></tr>
+<tr><td>제어 평면 (Control)</td><td>전달에 필요한 정보 계산</td><td>OSPF, STP, ARP — 테이블을 만드는 일</td></tr>
+<tr><td>관리 평면 (Management)</td><td>장비 관리 접속</td><td>SSH, SNMP, syslog, NTP</td></tr>
+</table>
+<h3>개념 2. SDN (Software-Defined Networking)</h3>
+<p>전통 네트워크는 장비마다 제어 평면이 따로 있어 장비별 CLI 설정이 필요합니다. <b>SDN은 제어 평면을 중앙 컨트롤러로 모아</b>, 관리자는 컨트롤러 하나에 정책을 선언하고 컨트롤러가 전 장비에 배포합니다.</p>
+<table>
+<tr><th>인터페이스</th><th>연결</th><th>프로토콜 예</th></tr>
+<tr><td>NBI (Northbound)</td><td>컨트롤러 ↔ 앱/관리자</td><td>REST API</td></tr>
+<tr><td>SBI (Southbound)</td><td>컨트롤러 ↔ 장비</td><td>OpenFlow, NETCONF, RESTCONF</td></tr>
+</table>
+<p>Cisco 구현체: <b>Catalyst Center(구 DNA Center)</b> — 캠퍼스 자동화·보증(Assurance), <b>ACI</b> — 데이터센터, <b>SD-WAN(vManage)</b> — WAN. 의도 기반 네트워킹(IBN): "무엇을 원한다"를 선언하면 방법은 시스템이 알아서.</p>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>OSPF와 패킷 포워딩은 각각 어느 평면인가요?
+<details><summary>정답 보기</summary>OSPF=제어 평면(경로 계산), 포워딩=데이터 평면(계산된 대로 전달).</details></li>
+<li>Northbound와 Southbound API의 방향을 구분하세요.
+<details><summary>정답 보기</summary>Northbound=컨트롤러 위쪽(응용/사람), Southbound=컨트롤러 아래쪽(네트워크 장비).</details></li>
+</ol>
+
+<h2 id="day2">Day 2 — REST API와 JSON</h2>
+<h3>개념 1. REST API</h3>
+<p>HTTP로 데이터를 조회·변경하는 표준 방식. 자동화 도구·컨트롤러가 전부 이것으로 대화합니다.</p>
+<table>
+<tr><th>HTTP 메서드</th><th>CRUD</th><th>의미</th></tr>
+<tr><td>POST</td><td>Create</td><td>새 리소스 생성</td></tr>
+<tr><td>GET</td><td>Read</td><td>조회 (변경 없음)</td></tr>
+<tr><td>PUT / PATCH</td><td>Update</td><td>전체 교체 / 부분 수정</td></tr>
+<tr><td>DELETE</td><td>Delete</td><td>삭제</td></tr>
+</table>
+<p>응답 코드: 2xx 성공(200 OK, 201 Created), 4xx 클라이언트 잘못(401 인증 실패, 403 권한 없음, 404 없음), 5xx 서버 오류. 인증: Basic, Bearer 토큰, API Key.</p>
+<h3>개념 2. JSON 읽기 (시험에 실제 출제)</h3>
+<pre>{
+  "device": "R1",
+  "interfaces": [
+    { "name": "g0/0", "ip": "192.168.1.1", "up": true },
+    { "name": "g0/1", "ip": "10.0.0.1",   "up": false }
+  ]
+}</pre>
+<ul>
+<li>{ } = 객체(키:값), [ ] = 배열, 문자열은 "따옴표", 숫자·true/false·null은 그대로</li>
+<li>위에서 두 번째 인터페이스의 ip는? → interfaces[1].ip = "10.0.0.1" (배열은 0부터!)</li>
+</ul>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>설정을 바꾸지 않고 상태만 조회할 때 쓰는 HTTP 메서드는?
+<details><summary>정답 보기</summary>GET.</details></li>
+<li>HTTP 404와 401의 차이는?
+<details><summary>정답 보기</summary>404=리소스 없음, 401=인증 실패(자격 증명 문제).</details></li>
+<li>JSON에서 [ ]와 { }의 의미는?
+<details><summary>정답 보기</summary>[ ]=배열(순서 있는 목록), { }=객체(키-값 쌍의 집합).</details></li>
+</ol>
+
+<h2 id="day3">Day 3 — 구성 관리 도구와 IaC</h2>
+<h3>개념 1. 왜 자동화인가</h3>
+<p>장비 500대에 NTP 서버를 바꾼다면? CLI로는 500번 반복 + 오타 리스크. 자동화 도구는 <b>선언된 상태를 코드로 관리(IaC, Infrastructure as Code)</b>하고 일괄 적용합니다. 버전 관리(Git)와 결합하면 "네트워크 설정의 히스토리"가 남습니다.</p>
+<h3>개념 2. 도구 비교 (시험 포인트)</h3>
+<table>
+<tr><th>도구</th><th>언어</th><th>에이전트</th><th>방식</th><th>특징</th></tr>
+<tr><td>Ansible</td><td>YAML (Playbook)</td><td>불필요 (SSH)</td><td>Push</td><td>네트워크 자동화 사실상 표준</td></tr>
+<tr><td>Terraform</td><td>HCL</td><td>불필요 (API)</td><td>선언형 프로비저닝</td><td>클라우드 인프라 생성에 강함</td></tr>
+<tr><td>Puppet</td><td>자체 DSL</td><td>필요*</td><td>Pull</td><td>서버 구성 관리 전통 강자</td></tr>
+<tr><td>Chef</td><td>Ruby</td><td>필요</td><td>Pull</td><td>〃</td></tr>
+</table>
+<p>YAML 맛보기 (들여쓰기가 문법!):</p>
+<pre>- name: NTP 설정 배포
+  hosts: routers
+  tasks:
+    - name: set ntp
+      ios_config:
+        lines:
+          - ntp server 192.168.1.100</pre>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>에이전트 설치 없이 SSH로 동작하는 push 방식 도구는?
+<details><summary>정답 보기</summary>Ansible.</details></li>
+<li>IaC의 이점 두 가지는?
+<details><summary>정답 보기</summary>수백 대 일괄·무오타 적용(일관성), 코드로 버전 관리·리뷰·재현 가능. (+ 사람 실수 감소, 속도)</details></li>
+</ol>
+
+<h2 id="day4">Day 4 — AI와 네트워킹 (2026 개정 신규 토픽)</h2>
+<h3>개념 1. 용어 체계</h3>
+<table>
+<tr><th>용어</th><th>정의</th></tr>
+<tr><td>AI</td><td>인간의 지적 작업을 수행하는 시스템 전반</td></tr>
+<tr><td>머신러닝(ML)</td><td>데이터에서 패턴을 학습해 예측 — 명시적 프로그래밍 없이</td></tr>
+<tr><td>딥러닝</td><td>신경망 기반 ML의 하위 분야</td></tr>
+<tr><td>생성형 AI</td><td>새 콘텐츠(텍스트·설정 등)를 생성 (예: LLM 챗봇)</td></tr>
+<tr><td>예측형(Predictive) AI</td><td>미래 상태·장애를 예측</td></tr>
+</table>
+<h3>개념 2. 네트워크 운영에서의 AI (AIOps)</h3>
+<ul>
+<li><b>이상 탐지:</b> 평소 트래픽 패턴을 학습해 벗어나면 경보 (장애·보안 침해 조기 발견)</li>
+<li><b>예측 유지보수:</b> 장비 메트릭 추세로 장애 사전 예측</li>
+<li><b>자동 근본원인 분석:</b> 수천 이벤트에서 원인 후보 추림 (Catalyst Center Assurance의 AI 기능)</li>
+<li><b>생성형 AI 활용:</b> 설정 초안 생성, 문서화, 자연어로 네트워크 질의</li>
+<li><b>주의점:</b> 학습 데이터 품질, 오탐/과신, 민감 데이터 노출 — AI 출력은 검증 후 적용</li>
+</ul>
+<h3>개념 3. AI가 네트워크에 거는 부하</h3>
+<p>AI 학습 클러스터는 초고대역·초저지연 네트워크(400G+, RoCE 등)를 요구합니다. "AI를 위한 네트워크"와 "네트워크를 위한 AI"를 구분하는 것이 개정판의 관점입니다.</p>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>생성형 AI와 예측형 AI의 차이를 네트워크 운영 예시로?
+<details><summary>정답 보기</summary>생성형: 설정 스크립트 초안 작성, 문서 생성. 예측형: 트래픽 이상 탐지, 장애 예측. (만드는 것 vs 내다보는 것)</details></li>
+<li>AI 기반 이상 탐지가 임계값 경보보다 나은 점은?
+<details><summary>정답 보기</summary>고정 임계값이 아니라 '평소 패턴'을 학습하므로, 임계값 아래의 미묘한 이상(야간의 소량 유출 등)도 잡을 수 있습니다.</details></li>
+</ol>
+
+<h2 id="day5">Day 5 — 가상화·클라우드 + 주간 총정리</h2>
+<h3>개념 1. 가상화</h3>
+<ul>
+<li><b>하이퍼바이저:</b> Type 1(베어메탈: ESXi, Hyper-V — 서버용) / Type 2(호스트 OS 위: VirtualBox — 데스크톱용)</li>
+<li><b>VM vs 컨테이너:</b> VM=OS 통째로(무겁고 격리 강함), 컨테이너=커널 공유(가볍고 빠름, Docker)</li>
+<li><b>VRF:</b> 라우터 하나에 라우팅 테이블 여러 개 — 3계층의 VLAN 같은 것</li>
+</ul>
+<h3>개념 2. 클라우드 서비스 모델</h3>
+<table>
+<tr><th>모델</th><th>제공 범위</th><th>예</th></tr>
+<tr><td>IaaS</td><td>서버·네트워크·스토리지</td><td>AWS EC2</td></tr>
+<tr><td>PaaS</td><td>+ 실행 환경/플랫폼</td><td>App Engine</td></tr>
+<tr><td>SaaS</td><td>완성된 소프트웨어</td><td>Microsoft 365</td></tr>
+</table>
+<p>배포 모델: Public / Private / Hybrid / Community.</p>
+<h3>주간 총정리 문제</h3>
+<ol>
+<li>장비별 CLI 설정(전통) 대비 SDN 방식의 운영상 이점 두 가지는?
+<details><summary>정답 보기</summary>중앙 정책 일괄 적용(일관성·속도), 전체 가시성·자동화(API) 기반 운영. (+ 사람 실수 감소)</details></li>
+<li>RESTCONF·NETCONF는 어느 인터페이스(NBI/SBI) 프로토콜인가요?
+<details><summary>정답 보기</summary>Southbound(컨트롤러↔장비). NBI의 대표는 REST API.</details></li>
+<li>Ansible Playbook의 형식 언어는?
+<details><summary>정답 보기</summary>YAML.</details></li>
+<li>VM과 컨테이너 중 부팅이 빠르고 자원을 적게 쓰는 쪽과 그 이유는?
+<details><summary>정답 보기</summary>컨테이너 — 게스트 OS 없이 호스트 커널을 공유하기 때문.</details></li>
+<li>온프레미스 서버와 퍼블릭 클라우드를 함께 쓰는 배포 모델은?
+<details><summary>정답 보기</summary>하이브리드 클라우드.</details></li>
+</ol>
+
+<h2 id="weekend">주말 — 암기 정리 + 모의고사 준비</h2>
+<ul>
+<li>이번 주는 손 대신 머리: Day 1~5의 표들을 백지에 재현해 보세요 (3평면 / NBI·SBI / HTTP 메서드·코드 / 도구 비교 / 클라우드 모델)</li>
+<li>1~10주차 실습 파일들을 열어 show 명령들을 한 번씩 돌려보며 출력 읽기 감각 유지</li>
+<li>다음 주부터 모의고사 체제 — Boson ExSim이 있다면 이번 주말 1회차를 미리 풀어 기준점을 잡는 것도 좋습니다 (점수에 상처받지 말 것, 원래 그렇습니다)</li>
+</ul>
+<h3>다음 주 예고 — 12주차 (마지막!)</h3>
+<p>총정리 주간: 영역별 핵심 치트시트, 모의고사 루틴, 오답 관리법, 시험 접수와 당일 전략까지.</p>
+
+</main>
+<a class="top" href="#top0" title="맨 위로">↑</a>
+<footer>CCNA 실습 통합 교재 · 11주차 · <a href="index.html">홈</a> · <a href="week10.html">◀ 10주차</a> · <a href="week12.html">12주차 ▶</a></footer>
+</body>
+</html>

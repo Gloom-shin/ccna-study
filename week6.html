@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6주차 — 스위칭 종합 + 중간 점검 | CCNA 학습</title>
+<style>
+:root{--navy:#1f4e79;--blue:#2e75b6;--bg:#fafbfc;--txt:#24292f;--line:#d8dee4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;line-height:1.75}
+nav{position:sticky;top:0;background:var(--navy);z-index:10;padding:0 8px;overflow-x:auto;white-space:nowrap}
+nav a{display:inline-block;color:#cfe2f3;text-decoration:none;padding:10px 12px;font-size:.88em}
+nav a:hover{color:#fff;background:rgba(255,255,255,.1)}
+header{background:var(--navy);color:#fff;padding:30px 20px;text-align:center}
+header h1{margin:0 0 6px;font-size:1.5em}
+header p{margin:0;opacity:.85;font-size:.92em}
+main{max-width:780px;margin:0 auto;padding:20px 16px 60px}
+h2{color:var(--navy);font-size:1.4em;margin-top:52px;padding-top:14px;border-top:3px solid var(--navy)}
+h3{color:var(--blue);border-bottom:2px solid var(--blue);padding-bottom:5px;margin-top:34px}
+h4{margin-top:26px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}
+th{background:#d5e8f0}
+tr:nth-child(even) td{background:#f3f7fa}
+pre{background:#f2f2f2;border:1px solid #e1e4e8;border-radius:6px;padding:12px 14px;overflow-x:auto;font-size:.86em;line-height:1.5}
+code{font-family:Consolas,'D2Coding',monospace}
+.tip,.note,.warn,.lab-goal{padding:12px 14px;margin:16px 0;border-radius:0 6px 6px 0}
+.tip{background:#fff2cc;border-left:4px solid #e6b800}
+.note{background:#e2efda;border-left:4px solid #6aa84f}
+.warn{background:#fce4ec;border-left:4px solid #e06666}
+.labtitle{background:var(--navy);color:#fff;padding:10px 16px;border-radius:6px;font-weight:bold;font-size:1.08em;margin-top:36px}
+.lab-goal{background:#e8f0f8;border-left:4px solid var(--blue)}
+ol.steps>li{margin-bottom:12px}
+ul li{margin-bottom:6px}
+details{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:bold;color:var(--blue)}
+details[open]{border-color:var(--blue)}
+a{color:var(--blue)}
+footer{text-align:center;color:#999;font-size:.85em;padding:24px}
+.top{position:fixed;right:14px;bottom:14px;background:var(--blue);color:#fff;text-decoration:none;padding:9px 13px;border-radius:50%;font-size:1em;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+@media(max-width:600px){table{font-size:.83em}th,td{padding:6px 7px}}
+</style>
+</head>
+<body id="top0">
+<nav>
+  <a href="index.html">🏠 홈</a><a href="week5.html">◀ 5주차</a><a href="#day1">Day 1</a><a href="#day2">Day 2-3</a><a href="#day4">Day 4-5</a><a href="#weekend">중간 점검</a><a href="week7.html">7주차 ▶</a>
+</nav>
+<header>
+  <h1>6주차 — 스위칭 종합 + 중간 점검</h1>
+  <p>전반전 마무리. L3 스위치를 배우고, 대형 통합 실습과 중간 점검 30제로 실력을 확인한다.</p>
+</header>
+<main>
+
+<h2 id="day1">Day 1 — L3 스위치와 SVI: 실무의 표준</h2>
+<h3>개념 1. L3 스위치</h3>
+<p>4주차의 Router-on-a-Stick은 원리 학습용이고, 실무에서 VLAN 간 라우팅은 대부분 <b>L3 스위치</b>(멀티레이어 스위치)가 담당합니다. 스위치인데 라우팅도 하는 장비로, PT에서는 <b>3560</b> 모델을 씁니다.</p>
+<h3>개념 2. SVI (Switched Virtual Interface)</h3>
+<p>VLAN마다 만드는 가상 인터페이스로, 그 VLAN의 게이트웨이가 됩니다.</p>
+<pre>Switch(config)# ip routing                    ← L3 기능 켜기 (핵심!)
+Switch(config)# interface vlan 10
+Switch(config-if)# ip address 192.168.10.1 255.255.255.0
+Switch(config-if)# no shutdown
+Switch(config)# interface vlan 20
+Switch(config-if)# ip address 192.168.20.1 255.255.255.0
+Switch(config-if)# no shutdown</pre>
+<div class="tip"><b>★ 시험 포인트</b> — ip routing을 빼먹으면 SVI가 있어도 VLAN 간 라우팅이 안 됩니다. L3 스위치의 물리 포트를 라우터 포트처럼 쓰려면 no switchport.</div>
+<div class="labtitle">LAB 19 — 3560으로 인터VLAN 라우팅 (40분)</div>
+<ol class="steps">
+<li>새 파일: <b>3560</b> 스위치 1대 + PC 2대. PC0=fa0/1, PC1=fa0/2</li>
+<li>VLAN 10/20 생성, fa0/1→VLAN 10, fa0/2→VLAN 20 (액세스)</li>
+<li>PC0=192.168.10.10/24 (GW .1), PC1=192.168.20.10/24 (GW .1)</li>
+<li>위 개념대로 ip routing + SVI 2개 설정</li>
+<li>PC0→PC1 ping 성공 확인. 라우터 없이 VLAN 간 통신 완성! show ip route로 두 네트워크가 Connected로 보이는 것 확인</li>
+<li><b>week6.pkt</b> 저장</li>
+</ol>
+<h4>✔ 확인 문제</h4>
+<ol>
+<li>Router-on-a-Stick 대비 L3 스위치 방식의 장점은?
+<details><summary>정답 보기</summary>라우터·트렁크 병목이 없고(하드웨어 스위칭으로 빠름), 장비 수가 줄며, 설정이 단순합니다. 실무 표준.</details></li>
+<li>SVI를 만들었는데 VLAN 간 통신이 안 됩니다. 가장 먼저 확인할 명령은?
+<details><summary>정답 보기</summary>ip routing이 켜져 있는지 (show run | include ip routing). 그다음 SVI가 up인지 — SVI는 해당 VLAN에 활성 포트가 있어야 up이 됩니다.</details></li>
+</ol>
+
+<h2 id="day2">Day 2~3 — 대형 통합 실습: 미니 캠퍼스 네트워크</h2>
+<div class="labtitle">LAB 20 — 캠퍼스 네트워크 구축 (이틀에 걸쳐, 총 2~3시간)</div>
+<div class="lab-goal"><b>실습 목표:</b> 4~6주차 전체 기술을 하나의 네트워크에 통합한다. 이번 실습이 스위칭 파트의 최종 시험이다.</div>
+<pre>              [Core: 3560]  ← SVI 게이트웨이, STP 루트
+             ⇗(Po1:트렁크)⇖(Po2:트렁크)
+   [Floor1: 2960]        [Floor2: 2960]
+    PC-A    PC-B          PC-C    PC-D
+   (V10)   (V20)         (V10)   (V20)
+
+VLAN 10 = 192.168.10.0/24 (GW .1) · VLAN 20 = 192.168.20.0/24 (GW .1)</pre>
+<h4>요구사항 체크리스트 (순서대로 진행)</h4>
+<ol class="steps">
+<li>배치·배선: Core(3560) ↔ Floor1/Floor2(2960) 각각 케이블 2개씩</li>
+<li>Core↔Floor1 = Po1, Core↔Floor2 = Po2 (LACP: channel-group N mode active) → show etherchannel summary에서 SU 확인</li>
+<li>Po1, Po2를 트렁크로 (3560 쪽은 switchport trunk encapsulation dot1q 를 먼저 입력해야 mode trunk가 됨 — 3560 특이사항!)</li>
+<li>세 스위치 모두 VLAN 10, 20 생성. PC 포트 액세스 할당 + portfast + bpduguard</li>
+<li>Core에 spanning-tree vlan 1,10,20 priority 4096 → 루트 확정</li>
+<li>Core에 ip routing + SVI 10/20 설정</li>
+<li>PC 4대 IP/GW 설정</li>
+</ol>
+<h4>검증 (전부 통과해야 완료)</h4>
+<table>
+<tr><th>검증</th><th>기대 결과</th></tr>
+<tr><td>show etherchannel summary (3대 모두)</td><td>Po1/Po2 = SU</td></tr>
+<tr><td>show spanning-tree vlan 10 (Core)</td><td>"This bridge is the root"</td></tr>
+<tr><td>PC-A → PC-C (같은 VLAN, 다른 층)</td><td>성공</td></tr>
+<tr><td>PC-A → PC-B (다른 VLAN)</td><td>성공 (Core SVI 경유)</td></tr>
+<tr><td>Core↔Floor1 케이블 1개 제거</td><td>통신 무중단</td></tr>
+<tr><td>copy run start (3대 모두)</td><td>저장 완료</td></tr>
+</table>
+<div class="warn"><b>⚠ 막혔을 때 진단 순서</b> — ① 물리(링크 불) ② EtherChannel(SU?) ③ 트렁크(show int trunk에 VLAN 10,20 허용?) ④ VLAN(양쪽 스위치에 존재?) ⑤ SVI(up/up? ip routing?) ⑥ PC 설정(IP/마스크/GW). 아래 계층부터!</div>
+
+<h2 id="day4">Day 4~5 — 중간 점검: 1~6주차 총정리 30제</h2>
+<p>이틀에 걸쳐 풀고, 점수를 기록하세요. <b>24개(80%) 이상이면 후반전 진행</b>, 미만이면 틀린 영역의 주차를 복습 후 재도전.</p>
+<h3>A. 기초 (1~2주차 영역)</h3>
+<ol>
+<li>OSI 2계층과 3계층의 주소, 장비, PDU를 각각 쓰세요.
+<details><summary>정답</summary>2계층: MAC / 스위치 / 프레임. 3계층: IP / 라우터 / 패킷.</details></li>
+<li>TCP 3-way handshake 순서는?
+<details><summary>정답</summary>SYN → SYN-ACK → ACK.</details></li>
+<li>ARP 요청의 목적지 MAC과, ARP의 역할은?
+<details><summary>정답</summary>FF:FF:FF:FF:FF:FF (브로드캐스트). IP→MAC 해석.</details></li>
+<li>포트: 22 / 53 / 80 / 443 / 67·68 의 서비스는?
+<details><summary>정답</summary>SSH / DNS / HTTP / HTTPS / DHCP.</details></li>
+<li>사설 IP 3대역을 CIDR로?
+<details><summary>정답</summary>10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.</details></li>
+<li>DHCP DORA 4단계는?
+<details><summary>정답</summary>Discover → Offer → Request → Ack.</details></li>
+<li>169.254.x.x가 의미하는 것은?
+<details><summary>정답</summary>APIPA — DHCP 서버로부터 IP를 받지 못함.</details></li>
+</ol>
+<h3>B. 서브네팅 (3주차 영역)</h3>
+<ol start="8">
+<li>192.168.7.77/26 의 네트워크·브로드캐스트는?
+<details><summary>정답</summary>블록 64, 경계 0/64/128. 77은 64~127 → 네트워크 192.168.7.64, 브로드캐스트 192.168.7.127.</details></li>
+<li>/27 서브넷의 호스트 수는?
+<details><summary>정답</summary>2⁵−2 = 30.</details></li>
+<li>10.1.37.200/20 의 네트워크 주소는?
+<details><summary>정답</summary>/20→3번째 옥텟 블록 16. 37은 32~47 → 10.1.32.0/20 (브로드캐스트 10.1.47.255).</details></li>
+<li>호스트 120개가 필요한 서브넷의 최소 프리픽스는?
+<details><summary>정답</summary>/25 (2⁷−2=126).</details></li>
+<li>라우터 간 링크에 적합한 프리픽스와 이유는?
+<details><summary>정답</summary>/30 — 호스트 2개로 낭비 없음. (/31도 점대점 전용으로 존재하지만 CCNA 기본 답은 /30)</details></li>
+<li>255.255.248.0 을 CIDR로? 블록 크기는?
+<details><summary>정답</summary>/21, 3번째 옥텟 블록 8.</details></li>
+</ol>
+<h3>C. 라우터/CLI (3주차 영역)</h3>
+<ol start="14">
+<li>특권 모드 진입 → 전역 설정 → g0/0에 IP 설정 → 활성화 → 저장, 명령 순서대로?
+<details><summary>정답</summary>enable → conf t → int g0/0 → ip address A.B.C.D 마스크 → no shutdown → end → copy run start.</details></li>
+<li>show ip interface brief에서 "administratively down"의 의미와 해결은?
+<details><summary>정답</summary>no shutdown을 안 한 상태. 해당 인터페이스에서 no shutdown.</details></li>
+<li>PC의 Default Gateway가 하는 역할은?
+<details><summary>정답</summary>다른 네트워크로 보낼 때 패킷을 넘길 라우터의 주소.</details></li>
+</ol>
+<h3>D. VLAN/트렁크 (4주차 영역)</h3>
+<ol start="17">
+<li>VLAN의 효과 두 가지는?
+<details><summary>정답</summary>브로드캐스트 도메인 분리(성능) + 부서/용도별 격리(보안).</details></li>
+<li>액세스 포트와 트렁크 포트의 차이는?
+<details><summary>정답</summary>액세스=1개 VLAN, 태그 없음(PC용). 트렁크=여러 VLAN, 802.1Q 태그(스위치 간).</details></li>
+<li>네이티브 VLAN이란?
+<details><summary>정답</summary>트렁크에서 태그 없이 전달되는 VLAN(기본 1). 양쪽이 일치해야 함.</details></li>
+<li>Router-on-a-Stick의 서브인터페이스에 필요한 두 설정은?
+<details><summary>정답</summary>encapsulation dot1Q [VLAN번호] + ip address (게이트웨이).</details></li>
+<li>fa0/5를 VLAN 30 액세스로 안전하게 고정하는 명령 세트는?
+<details><summary>정답</summary>switchport mode access / switchport access vlan 30 / switchport nonegotiate (+ portfast, bpduguard).</details></li>
+</ol>
+<h3>E. STP/EtherChannel (5주차 영역)</h3>
+<ol start="22">
+<li>루프 시 브로드캐스트 폭풍이 생기는 근본 원인은?
+<details><summary>정답</summary>이더넷 프레임에 TTL이 없어 무한 순환·복제되기 때문.</details></li>
+<li>루트 브리지 선출 기준은?
+<details><summary>정답</summary>브리지 ID(우선순위+MAC)가 가장 낮은 스위치. 우선순위 동률이면 MAC 비교.</details></li>
+<li>802.1D 포트 상태 전이 순서와 소요 시간은?
+<details><summary>정답</summary>Blocking → Listening(15초) → Learning(15초) → Forwarding. 약 30초+.</details></li>
+<li>PortFast + BPDU Guard 조합의 목적은?
+<details><summary>정답</summary>PC 포트 즉시 포워딩 + 실수로 스위치 연결 시(BPDU 수신) 포트 차단으로 루프 예방.</details></li>
+<li>LACP 모드 조합 중 채널이 성립하지 않는 것은? (active/passive 조합에서)
+<details><summary>정답</summary>passive-passive.</details></li>
+<li>show etherchannel summary의 SU 표시 의미는?
+<details><summary>정답</summary>S=Layer2 채널, U=정상 사용 중(in use).</details></li>
+</ol>
+<h3>F. L3 스위치 (6주차 영역)</h3>
+<ol start="28">
+<li>SVI란 무엇이고 어떤 역할을 하나요?
+<details><summary>정답</summary>VLAN에 부여하는 가상 L3 인터페이스(interface vlan N). 해당 VLAN의 게이트웨이가 됨.</details></li>
+<li>L3 스위치에서 VLAN 간 라우팅이 되기 위한 전제 명령은?
+<details><summary>정답</summary>ip routing.</details></li>
+<li>3560에서 트렁크 설정 시 2960과 다른 점은?
+<details><summary>정답</summary>switchport trunk encapsulation dot1q 를 먼저 입력해야 switchport mode trunk가 가능.</details></li>
+</ol>
+<div class="note"><b>✎ 채점 후</b> — 영역별로 틀린 개수를 세어 보세요. 특정 영역에 몰려 있으면 그 주차만 다시 보면 됩니다. 서브네팅(B)은 만점이 아니면 3주차 연습기를 매일 계속하세요.</div>
+
+<h2 id="weekend">주말 — 휴식 또는 보충</h2>
+<p>전반전을 완주했습니다. 이번 주말은 두 가지 중 선택:</p>
+<ul>
+<li><b>80% 이상:</b> 휴식하거나, LAB 20 캠퍼스 네트워크를 백지에서 한 번 더 (2회차는 1시간 컷 목표)</li>
+<li><b>80% 미만:</b> 틀린 영역의 해당 주차 실습을 다시 — 읽기 말고 반드시 손으로</li>
+</ul>
+<h3>다음 주 예고 — 7주차</h3>
+<p>후반전 시작, 라우팅입니다. 라우터가 경로를 어떻게 아는지(라우팅 테이블), 관리자가 직접 길을 알려주는 정적 라우팅부터 시작합니다.</p>
+
+</main>
+<a class="top" href="#top0" title="맨 위로">↑</a>
+<footer>CCNA 실습 통합 교재 · 6주차 · <a href="index.html">홈</a> · <a href="week5.html">◀ 5주차</a> · <a href="week7.html">7주차 ▶</a></footer>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>12주차 — 총정리와 시험 | CCNA 학습</title>
+<style>
+:root{--navy:#1f4e79;--blue:#2e75b6;--bg:#fafbfc;--txt:#24292f;--line:#d8dee4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;line-height:1.75}
+nav{position:sticky;top:0;background:var(--navy);z-index:10;padding:0 8px;overflow-x:auto;white-space:nowrap}
+nav a{display:inline-block;color:#cfe2f3;text-decoration:none;padding:10px 12px;font-size:.88em}
+nav a:hover{color:#fff;background:rgba(255,255,255,.1)}
+header{background:var(--navy);color:#fff;padding:30px 20px;text-align:center}
+header h1{margin:0 0 6px;font-size:1.5em}
+header p{margin:0;opacity:.85;font-size:.92em}
+main{max-width:780px;margin:0 auto;padding:20px 16px 60px}
+h2{color:var(--navy);font-size:1.4em;margin-top:52px;padding-top:14px;border-top:3px solid var(--navy)}
+h3{color:var(--blue);border-bottom:2px solid var(--blue);padding-bottom:5px;margin-top:34px}
+h4{margin-top:26px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}
+th{background:#d5e8f0}
+tr:nth-child(even) td{background:#f3f7fa}
+pre{background:#f2f2f2;border:1px solid #e1e4e8;border-radius:6px;padding:12px 14px;overflow-x:auto;font-size:.86em;line-height:1.5}
+code{font-family:Consolas,'D2Coding',monospace}
+.tip,.note,.warn,.lab-goal{padding:12px 14px;margin:16px 0;border-radius:0 6px 6px 0}
+.tip{background:#fff2cc;border-left:4px solid #e6b800}
+.note{background:#e2efda;border-left:4px solid #6aa84f}
+.warn{background:#fce4ec;border-left:4px solid #e06666}
+.labtitle{background:var(--navy);color:#fff;padding:10px 16px;border-radius:6px;font-weight:bold;font-size:1.08em;margin-top:36px}
+ol.steps>li{margin-bottom:12px}
+ul li{margin-bottom:6px}
+details{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:bold;color:var(--blue)}
+details[open]{border-color:var(--blue)}
+a{color:var(--blue)}
+footer{text-align:center;color:#999;font-size:.85em;padding:24px}
+.top{position:fixed;right:14px;bottom:14px;background:var(--blue);color:#fff;text-decoration:none;padding:9px 13px;border-radius:50%;font-size:1em;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+@media(max-width:600px){table{font-size:.83em}th,td{padding:6px 7px}}
+</style>
+</head>
+<body id="top0">
+<nav>
+  <a href="index.html">🏠 홈</a><a href="week11.html">◀ 11주차</a><a href="#plan">주간 계획</a><a href="#cheat">치트시트</a><a href="#mock">모의고사 루틴</a><a href="#exam">시험 안내</a>
+</nav>
+<header>
+  <h1>12주차 — 총정리, 모의고사, 그리고 시험</h1>
+  <p>12주를 완주한 당신에게 남은 것은 점수를 확인하고 접수 버튼을 누르는 일뿐.</p>
+</header>
+<main>
+
+<h2 id="plan">이번 주 운영 계획</h2>
+<table>
+<tr><th>요일</th><th>할 일</th></tr>
+<tr><td>월</td><td>모의고사 1회 (실전처럼 120분 타이머) → 채점 → 영역별 오답 분류</td></tr>
+<tr><td>화</td><td>오답 영역 복습 (해당 주차 교재 + 실습 파일 재실행)</td></tr>
+<tr><td>수</td><td>모의고사 2회 → 오답 분류 → 서브네팅·명령어는 매일 유지 연습</td></tr>
+<tr><td>목</td><td>오답 복습 + 아래 치트시트 백지 재현 테스트</td></tr>
+<tr><td>금</td><td>모의고사 3회 → 목표: 정답률 85%+ 안정 → 시험 접수!</td></tr>
+<tr><td>주말</td><td>가볍게 치트시트만 훑기. 새로운 것 금지. 잘 자기</td></tr>
+</table>
+<div class="warn"><b>⚠ 접수 기준</b> — 모의고사(Boson 기준) 85% 이상이 2회 연속이면 접수하세요. 완벽주의로 미루는 것이 최대의 적입니다. 78~84%면 1주 연장, 그 이하면 약한 영역 2~3일 집중 후 재평가.</div>
+
+<h2 id="cheat">영역별 핵심 치트시트</h2>
+<p>각 항목을 백지에 재현할 수 있으면 합격권입니다. <b>펼쳐보기 전에 먼저 스스로 써 보세요.</b></p>
+
+<h3>1. 숫자 암기 최종판</h3>
+<details><summary>펼쳐서 확인</summary>
+<ul>
+<li>포트: FTP 20/21 · SSH 22 · Telnet 23 · SMTP 25 · DNS 53 · DHCP 67/68 · HTTP 80 · POP3 110 · NTP 123 · SNMP 161/162 · HTTPS 443 · syslog 514</li>
+<li>AD: Connected 0 · Static 1 · eBGP 20 · EIGRP 90 · OSPF 110 · RIP 120</li>
+<li>사설 IP: 10/8 · 172.16/12 · 192.168/16. APIPA 169.254. 루프백 127.0.0.1</li>
+<li>서브넷: /25=128 /26=192 /27=224 /28=240 /29=248 /30=252 (블록: 128/64/32/16/8/4)</li>
+<li>OSPF 타이머 10/40초(브로드캐스트) · STP 수렴 30~50초 · 2.4GHz 채널 1,6,11</li>
+<li>IPv6: Link-local FE80::/10 · 멀티캐스트 FF00::/8 (전 노드 FF02::1, 전 라우터 FF02::2) · Global 2000::/3 · ULA FC00::/7</li>
+</ul></details>
+
+<h3>2. 스위칭 한 장</h3>
+<details><summary>펼쳐서 확인</summary>
+<ul>
+<li>스위치 3동작: 학습(출발지 MAC) / 포워딩(테이블 히트) / 플러딩(미스·브로드캐스트)</li>
+<li>VLAN: 브로드캐스트 도메인 분리. 액세스=1 VLAN, 트렁크=802.1Q 태그. 네이티브 VLAN 일치</li>
+<li>STP: 루트=최저 브리지 ID(우선순위→MAC). 802.1D 상태 Blk→Lis→Lrn→Fwd. PC 포트=PortFast+BPDU Guard</li>
+<li>EtherChannel: LACP active/passive (passive끼리 불성립). 설정은 port-channel 인터페이스에</li>
+<li>포트 보안: access 모드에서만, sticky, 위반 shutdown/restrict/protect, 복구 shut→no shut</li>
+</ul></details>
+
+<h3>3. 라우팅 한 장</h3>
+<details><summary>펼쳐서 확인</summary>
+<ul>
+<li>최장 프리픽스 일치 &gt; AD &gt; 메트릭 순으로 경로 결정</li>
+<li>정적: ip route [넷] [마스크] [넥스트홉]. 기본: 0.0.0.0 0.0.0.0. Floating=AD 크게. 왕복 둘 다!</li>
+<li>OSPF: router ospf N → router-id → network [넷] [와일드카드] area 0. 검증: show ip ospf neighbor(FULL) / show ip route ospf</li>
+<li>네이버 조건: 같은 서브넷·area·타이머, passive 아님. DR 선출: priority↑ → RID↑. 점대점은 DR 없음</li>
+<li>LAN엔 passive-interface, 출구 라우터엔 default-information originate</li>
+</ul></details>
+
+<h3>4. 서비스·보안 한 장</h3>
+<details><summary>펼쳐서 확인</summary>
+<ul>
+<li>NAT: inside/outside 지정 + ACL + overload = PAT. 확인 show ip nat translations</li>
+<li>DHCP: DORA. 라우터 풀: excluded → pool → network/default-router/dns. 원격 서버는 ip helper-address</li>
+<li>SSH: hostname + domain-name → crypto key generate rsa → username secret → vty에 transport input ssh + login local</li>
+<li>ACL: 순서대로 첫 일치, 끝은 implicit deny. 표준(1-99, 출발지만)=목적지 근처, 확장(100-199)=출발지 근처. 적용해야 동작</li>
+<li>무선: WPA2=AES 최소선, WPA3 권장. Personal=PSK, Enterprise=802.1X+RADIUS</li>
+</ul></details>
+
+<h3>5. 자동화·AI 한 장</h3>
+<details><summary>펼쳐서 확인</summary>
+<ul>
+<li>3평면: 데이터(전달)/제어(계산: OSPF·STP)/관리(SSH·SNMP)</li>
+<li>SDN: 제어 평면 중앙화. NBI=REST(앱쪽), SBI=OpenFlow·NETCONF·RESTCONF(장비쪽)</li>
+<li>REST: GET조회/POST생성/PUT·PATCH수정/DELETE삭제. 200 OK·201 Created·401 인증·404 없음</li>
+<li>도구: Ansible=YAML·무에이전트·push / Terraform=선언형 IaC / Puppet·Chef=에이전트·pull</li>
+<li>AI: 생성형(만들기: 설정 초안) vs 예측형(내다보기: 이상 탐지·장애 예측). 출력은 검증 후 적용</li>
+<li>클라우드: IaaS/PaaS/SaaS. VM(OS 포함) vs 컨테이너(커널 공유·경량)</li>
+</ul></details>
+
+<h3>6. 필수 명령어 30 (백지 테스트)</h3>
+<details><summary>펼쳐서 확인</summary>
+<pre>enable / conf t / hostname / int g0/0 / ip address / no shutdown / end
+copy run start / show run / show ip int brief / show ip route / show vlan brief
+show interfaces trunk / show mac address-table / show spanning-tree
+show etherchannel summary / show ip ospf neighbor / show ip nat translations
+show ip dhcp binding / show port-security / show access-lists / show ipv6 int brief
+vlan 10 / switchport mode access·trunk / switchport access vlan 10
+channel-group 1 mode active / router ospf 1 / network x x area 0
+ip route 0.0.0.0 0.0.0.0 x / access-list · ip access-group / crypto key generate rsa</pre></details>
+
+<h2 id="mock">모의고사 루틴과 오답 관리</h2>
+<h3>실전 규칙으로 풀기</h3>
+<ul>
+<li>120분 타이머, 중간 정지 금지, 검색 금지 — 시험은 <b>이전 문제로 돌아갈 수 없으므로</b> 한 문제씩 확정하고 넘어가는 훈련을 할 것</li>
+<li>한 문제 90초 상한: 모르면 최선 선택 후 진행 (비운 채 넘어가지 말 것)</li>
+<li>시뮬레이션형 문제는 show 명령부터: show ip int brief → show ip route → show run 순서 습관화</li>
+</ul>
+<h3>오답 노트 형식 (간단하게)</h3>
+<pre>[영역] 문제 요지 / 내가 고른 답 → 정답 / 몰랐던 한 줄
+예: [OSPF] DROTHER끼리 2WAY / FULL로 착각 → 2WAY가 정상 / FULL은 DR·BDR와만</pre>
+<p>3회분의 오답을 영역별로 세어 보면 마지막 2~3일에 무엇을 볼지가 저절로 정해집니다.</p>
+
+<h2 id="exam">시험 접수와 당일 전략</h2>
+<h3>접수</h3>
+<ol class="steps">
+<li>Cisco 인증 계정 생성 (cisco.com → Certifications)</li>
+<li>Pearson VUE에서 CCNA(200-301) 선택 → 시험센터 또는 온라인(OnVUE) — 첫 시험은 <b>시험센터 권장</b> (온라인은 환경 검사·감독 이슈 리스크)</li>
+<li>응시료 결제 (변동 가능 — 접수 화면에서 확인. 대략 $300 내외 + 세금)</li>
+<li>신분증(영문 이름 일치) 준비. 예약 변경은 보통 24시간 전까지</li>
+</ol>
+<h3>당일</h3>
+<ul>
+<li>30분 일찍 도착. 시작 직전 화이트보드/메모판에 <b>서브넷 표(블록 크기)와 AD 표부터 적어두기</b> — 시험 중 계산이 훨씬 빨라짐</li>
+<li>문제 유형: 객관식(단일/복수), 드래그앤드롭, 시뮬레이션/시뮬렛. <b>돌아가기 불가</b> — 확정하고 전진</li>
+<li>복수 선택 문제는 "Choose two/three" 개수를 반드시 확인</li>
+<li>점수는 시험 종료 즉시 화면에 표시. 830~850/1000 부근이 합격선 (비공개, 변동)</li>
+</ul>
+<div class="tip"><b>★ 마지막 조언</b> — 12주 동안 만든 .pkt 파일들이 당신의 진짜 실력입니다. 시험 전날 그 파일들을 쭉 열어보며 "이거 다 내가 만든 거네"를 확인하세요. 그 감각이면 충분합니다. 합격을 빕니다! 🎉</div>
+
+<h2>합격 후 로드맵 (보너스)</h2>
+<ul>
+<li><b>실무 방향:</b> 포트폴리오로 12주 실습 파일 정리(GitHub), 홈랩 확장(GNS3/EVE-NG, 중고 장비)</li>
+<li><b>다음 자격증:</b> CCNP Enterprise(심화) / Security+ · 방화벽(보안 방향) / DevNet Associate(자동화 방향) / 클라우드(AWS SAA 등)</li>
+<li><b>재인증:</b> CCNA는 3년 유효 — 재시험 또는 상위 시험 또는 CE 크레딧으로 갱신</li>
+</ul>
+
+</main>
+<a class="top" href="#top0" title="맨 위로">↑</a>
+<footer>CCNA 실습 통합 교재 · 12주차 (完) · <a href="index.html">홈</a> · <a href="week11.html">◀ 11주차</a></footer>
+</body>
+</html>
